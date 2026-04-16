@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collective — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF7F2;
+  --warm-white: #FFFEFB;
+  --ink: #1C1917;
+  --ink-light: #44403C;
+  --ink-muted: #78716C;
+  --green: #0A7E6E;
+  --green-light: #E8F5F2;
+  --green-mid: #B8DDD7;
+  --gold: #C9963A;
+  --gold-light: #FDF3E3;
+  --border: #E7E2DA;
+  --sidebar-w: 220px;
+  --champion: #7C3AED;
+  --champion-bg: #F3EFFE;
+  --champion-border: #C4B5FD;
+  --present: #2563EB;
+  --present-bg: #EFF6FF;
+  --present-border: #BFDBFE;
+  --passive: #C9963A;
+  --passive-bg: #FDF3E3;
+  --passive-border: #E5C07A;
+  --unseen: #78716C;
+  --unseen-bg: #F5F2ED;
+  --unseen-border: #E7E2DA;
+  --action: #DC2626;
+  --action-bg: #FEF2F2;
+  --action-border: #FECACA;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; font-weight:300; background:var(--cream); color:var(--ink); min-height:100vh; display:flex; }
+
+/* ── SIDEBAR ── */
+.sidebar { width:var(--sidebar-w); background:var(--ink); min-height:100vh; display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; z-index:100; }
+.sidebar-logo { padding:28px 24px 24px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.sidebar-logo .wordmark { font-family:'Playfair Display',serif; font-size:18px; color:#FFFEFB; letter-spacing:0.04em; }
+.sidebar-logo .tagline { font-size:10px; color:rgba(255,255,255,0.35); letter-spacing:0.12em; text-transform:uppercase; margin-top:3px; }
+.sidebar-nav { padding:16px 12px; flex:1; }
+.nav-section-label { font-size:9px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(255,255,255,0.25); padding:12px 12px 6px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; cursor:pointer; color:rgba(255,255,255,0.5); font-size:13px; transition:all 0.15s; margin-bottom:1px; }
+.nav-item:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.8); }
+.nav-item.active { background:var(--green); color:white; }
+.nav-icon { font-size:15px; width:18px; text-align:center; }
+.sidebar-footer { padding:16px 12px; border-top:1px solid rgba(255,255,255,0.08); }
+.teacher-chip { display:flex; align-items:center; gap:10px; padding:8px 12px; }
+.teacher-avatar { width:30px; height:30px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-size:12px; color:white; font-weight:500; }
+.teacher-name { font-size:12px; color:rgba(255,255,255,0.6); }
+.teacher-role { font-size:10px; color:rgba(255,255,255,0.3); }
+
+/* ── MAIN ── */
+.main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+/* ── PAGES ── */
+.page { display:none; flex-direction:column; flex:1; }
+.page.active { display:flex; }
+
+/* ── TOPBAR ── */
+.topbar { background:var(--warm-white); border-bottom:1px solid var(--border); padding:0 32px; height:60px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.page-title { font-family:'Playfair Display',serif; font-size:20px; }
+.class-badge { background:var(--green-light); color:var(--green); font-size:11px; padding:3px 10px; border-radius:20px; font-weight:500; }
+.group-tabs { display:flex; gap:6px; }
+.group-tab { padding:4px 12px; border-radius:20px; font-size:12px; cursor:pointer; border:1px solid var(--border); color:var(--ink-muted); transition:all 0.15s; }
+.group-tab.active { background:var(--green-light); color:var(--green); border-color:var(--green-mid); font-weight:500; }
+.topbar-right { display:flex; gap:10px; }
+.btn { display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:500; cursor:pointer; border:none; transition:all 0.15s; }
+.btn-ghost { background:transparent; color:var(--ink-muted); border:1px solid var(--border); }
+.btn-ghost:hover { background:var(--cream); color:var(--ink); }
+.btn-primary { background:var(--green); color:white; }
+.btn-primary:hover { background:#096B5E; }
+
+/* ── CONTENT ── */
+.content { padding:28px 32px; flex:1; }
+
+/* ── STAT STRIP ── */
+.stats-strip { display:flex; gap:16px; margin-bottom:24px; }
+.stat-card { background:var(--warm-white); border:1px solid var(--border); border-radius:12px; padding:16px 20px; flex:1; }
+.stat-label { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted); }
+.stat-value { font-family:'Playfair Display',serif; font-size:26px; color:var(--ink); line-height:1; margin-top:2px; }
+.stat-sub { font-size:11px; color:var(--ink-muted); margin-top:2px; }
+.stat-bar { margin-top:8px; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.stat-bar-fill { height:100%; border-radius:2px; }
+
+/* ── BANNERS ── */
+.banner { border-radius:10px; padding:10px 16px; display:flex; align-items:center; gap:10px; margin-bottom:24px; font-size:12px; }
+.banner-gold { background:var(--gold-light); border:1px solid #E8C87A; color:#92680A; }
+.banner-red  { background:var(--action-bg); border:1px solid var(--action-border); color:var(--action); }
+
+/* ── GRID HEADER ── */
+.grid-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.grid-title { font-family:'Playfair Display',serif; font-size:16px; }
+.grid-sub { font-size:12px; color:var(--ink-muted); margin-top:2px; }
+.legend { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--ink-muted); }
+.legend-dot { width:10px; height:10px; border-radius:50%; }
+
+/* ── SUNBURST GRID ── */
+.sunburst-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.sunburst-card { background:var(--warm-white); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; align-items:center; cursor:pointer; transition:box-shadow 0.2s,transform 0.2s,border-color 0.2s; position:relative; }
+.sunburst-card:hover { box-shadow:0 8px 32px rgba(10,126,110,0.12); transform:translateY(-2px); border-color:var(--green-mid); }
+.student-name-label { font-family:'Playfair Display',serif; font-size:15px; color:var(--ink); margin-top:12px; }
+.student-meta-label { font-size:10px; color:var(--ink-muted); margin-top:2px; text-align:center; }
+.caregiver-label { font-size:10px; color:var(--ink-muted); margin-top:3px; text-align:center; }
+.card-pill { position:absolute; top:12px; right:12px; font-size:9px; padding:3px 8px; border-radius:20px; font-weight:500; letter-spacing:0.04em; }
+.pill-complete { background:var(--green-light); color:var(--green); }
+.pill-progress { background:var(--gold-light); color:var(--gold); }
+.pill-start    { background:var(--border); color:var(--ink-muted); }
+.pill-action   { background:var(--action-bg); color:var(--action); }
+.pill-champion { background:var(--champion-bg); color:var(--champion); }
+.pill-ok       { background:var(--green-light); color:var(--green); }
+
+/* ── MODALS ── */
+.overlay { display:none; position:fixed; inset:0; background:rgba(28,25,23,0.55); z-index:300; align-items:center; justify-content:center; }
+.overlay.open { display:flex; }
+.modal-box { background:var(--warm-white); border-radius:20px; width:92%; max-width:860px; max-height:90vh; overflow-y:auto; animation:popIn 0.22s ease; }
+@keyframes popIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.modal-header { display:flex; align-items:center; justify-content:space-between; padding:24px 28px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--warm-white); z-index:10; border-radius:20px 20px 0 0; }
+.modal-student { display:flex; align-items:center; gap:14px; }
+.modal-avatar { width:44px; height:44px; border-radius:50%; background:var(--green); color:white; font-size:18px; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; }
+.modal-name { font-family:'Playfair Display',serif; font-size:22px; }
+.modal-meta { font-size:11px; color:var(--ink-muted); margin-top:2px; }
+.modal-close { background:none; border:none; font-size:20px; color:var(--ink-muted); cursor:pointer; padding:4px 10px; border-radius:8px; }
+.modal-close:hover { background:var(--border); }
+.modal-body-two { padding:28px; display:grid; grid-template-columns:260px 1fr; gap:28px; }
+.modal-body-side { padding:28px; display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+
+/* ── LEARNING LOG DETAIL ── */
+.student-mosaic-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; margin-bottom:20px; }
+.student-tile-block { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.student-tile-label { font-size:9px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-muted); text-align:center; line-height:1.3; }
+.student-tile-big { width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:600; cursor:pointer; transition:transform 0.12s,box-shadow 0.12s; }
+.student-tile-big:hover { transform:scale(1.08); box-shadow:0 6px 20px rgba(0,0,0,0.12); }
+.tile-empty { background:#F5F2ED; color:#E7E2DA; border:1.5px dashed #E7E2DA; }
+.tile-l1 { background:#FEF2F1; color:#E8756A; border:1.5px solid #F4B5B0; }
+.tile-l2 { background:#FEF6E8; color:#F79009; border:1.5px solid #F9CFA0; }
+.tile-l3 { background:#FDF3E3; color:#C9963A; border:1.5px solid #E5C07A; }
+.tile-l4 { background:var(--green-light); color:var(--green); border:1.5px solid var(--green-mid); }
+.section-label { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:10px; }
+.outcomes-grid { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+.outcome-chip { display:flex; align-items:center; gap:5px; background:var(--cream); border:1px solid var(--border); border-radius:6px; padding:4px 9px; font-size:11px; color:var(--ink-light); }
+.outcome-chip.observed { background:var(--green-light); border-color:var(--green-mid); color:var(--green); }
+.outcome-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.reflection-card { background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:8px; }
+.reflection-meta { display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+.reflection-stage { font-size:10px; background:var(--green-light); color:var(--green); padding:2px 8px; border-radius:4px; font-weight:500; }
+.reflection-date { font-size:10px; color:var(--ink-muted); }
+.reflection-score { font-size:10px; padding:2px 8px; border-radius:4px; font-weight:500; margin-left:auto; }
+.score-l1{background:#FEF2F1;color:#E8756A} .score-l2{background:#FEF6E8;color:#F79009}
+.score-l3{background:#FDF3E3;color:#C9963A} .score-l4{background:var(--green-light);color:var(--green)}
+.reflection-text { font-size:12px; color:var(--ink-light); line-height:1.6; }
+.reflection-count-badge { background:var(--green-light); color:var(--green); font-size:10px; padding:2px 8px; border-radius:20px; font-weight:500; margin-left:8px; }
+
+/* ── FAMILY ENGAGEMENT DETAIL ── */
+.wrap-list { display:flex; flex-direction:column; gap:8px; }
+.wrap-row { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--cream); border:1px solid var(--border); border-radius:10px; cursor:pointer; transition:all 0.15s; }
+.wrap-row:hover { border-color:var(--green-mid); background:var(--green-light); }
+.wrap-row.selected { border-color:var(--green); background:var(--green-light); }
+.wrap-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.wrap-row-name { font-size:13px; color:var(--ink); flex:1; }
+.wrap-row-date { font-size:10px; color:var(--ink-muted); }
+.level-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:500; }
+.badge-champion{background:var(--champion-bg);color:var(--champion)}
+.badge-engaged{background:var(--green-light);color:var(--green)}
+.badge-present{background:var(--present-bg);color:var(--present)}
+.badge-passive{background:var(--passive-bg);color:var(--passive)}
+.badge-unseen{background:var(--unseen-bg);color:var(--unseen)}
+.badge-action{background:var(--action-bg);color:var(--action)}
+.seg-info { background:var(--cream); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; }
+.seg-info-title { font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px; }
+.seg-info-value { font-family:'Playfair Display',serif; font-size:18px; color:var(--ink); }
+.seg-info-meta { font-size:11px; color:var(--ink-muted); margin-top:3px; }
+.int-label { font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px; }
+.audio-bubble { background:#DCF8C6; border-radius:12px 2px 12px 12px; padding:9px 12px; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.play-dot { width:28px; height:28px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.play-tri { width:0; height:0; border-top:5px solid transparent; border-bottom:5px solid transparent; border-left:9px solid #fff; margin-left:2px; }
+.waveform { display:flex; align-items:center; gap:1.5px; height:16px; flex:1; }
+.waveform-bar { width:2px; border-radius:1px; background:#7faa7f; opacity:0.7; }
+.wa-bubble { background:#DCF8C6; border-radius:12px 2px 12px 12px; padding:10px 12px; font-size:13px; color:#1a1a1a; line-height:1.55; margin-bottom:6px; }
+.wa-time { font-size:10px; color:#7faa7f; text-align:right; margin-top:3px; }
+.montage-preview { background:linear-gradient(160deg,#1a3a2a 0%,#0d2818 40%,#0a1f14 100%); border-radius:12px; overflow:hidden; margin-bottom:12px; cursor:pointer; position:relative; }
+.montage-label { position:absolute; top:10px; left:10px; font-size:9px; color:rgba(255,255,255,0.45); letter-spacing:0.12em; text-transform:uppercase; }
+.montage-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.montage-play { width:44px; height:44px; border-radius:50%; background:rgba(37,211,102,0.92); display:flex; align-items:center; justify-content:center; margin:0 auto 8px; box-shadow:0 4px 20px rgba(37,211,102,0.4); }
+.montage-play-tri { width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; border-left:14px solid #fff; margin-left:2px; }
+.montage-title { font-size:13px; color:#fff; font-weight:600; }
+.montage-sub { font-size:10px; color:rgba(255,255,255,0.5); margin-top:2px; }
+.montage-dots { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:4px; }
+.montage-dot-el { width:6px; height:6px; border-radius:3px; background:rgba(255,255,255,0.3); }
+.montage-progress { position:absolute; bottom:0; left:0; right:0; height:3px; background:rgba(255,255,255,0.15); }
+.montage-progress-fill { height:100%; background:#25D366; width:0%; }
+.divider { height:1px; background:var(--border); margin:16px 0; }
+.caption-card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:12px; color:var(--ink-light); line-height:1.65; margin-bottom:12px; }
+.caption-attr { font-size:10px; color:var(--ink-muted); margin-top:6px; font-style:italic; }
+
+/* ── ADD DRAWER ── */
+.add-modal { display:none; position:fixed; inset:0; background:rgba(28,25,23,0.5); z-index:400; align-items:flex-end; justify-content:center; }
+.add-modal.open { display:flex; }
+.add-drawer { background:var(--warm-white); border-radius:20px 20px 0 0; padding:28px 32px 40px; width:100%; max-width:640px; animation:slideUp 0.25s ease; }
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.drawer-title { font-family:'Playfair Display',serif; font-size:20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+.form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+.form-label { font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-muted); }
+.form-input,.form-select,.form-textarea { font-family:'DM Sans',sans-serif; font-size:13px; color:var(--ink); background:var(--cream); border:1px solid var(--border); border-radius:8px; padding:9px 12px; outline:none; transition:border-color 0.15s; }
+.form-input:focus,.form-select:focus,.form-textarea:focus { border-color:var(--green); }
+.form-textarea { resize:vertical; min-height:80px; }
+.drawer-actions { display:flex; gap:10px; margin-top:20px; justify-content:flex-end; }
+
+/* ── TOOLTIP ── */
+.tooltip-box { position:fixed; background:var(--ink); color:white; font-size:11px; padding:6px 10px; border-radius:8px; pointer-events:none; z-index:9999; white-space:nowrap; display:none; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── LEARNING LOG MODAL v2 ── */
+.lmodal-layout { display:grid; grid-template-columns:300px 1fr; gap:0; min-height:480px; }
+.lmodal-left { padding:28px 24px 28px 28px; border-right:1px solid var(--border); display:flex; flex-direction:column; gap:0; }
+.lmodal-right { padding:28px 28px 28px 24px; overflow-y:auto; max-height:560px; }
+
+/* outcome chips v2 */
+.outcome-chip { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:11px; color:var(--ink-muted); background:var(--cream); cursor:pointer; transition:all 0.15s; }
+.outcome-chip.observed { background:var(--green-light); border-color:var(--green-mid); color:var(--green); }
+.outcome-chip.observed:hover { background:var(--green-mid); border-color:var(--green); }
+.outcome-chip.active-chip { background:var(--green); border-color:var(--green); color:white; }
+
+/* right panel states */
+.rp-breadcrumb { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ink-muted); margin-bottom:16px; flex-wrap:wrap; }
+.rp-breadcrumb span { cursor:pointer; }
+.rp-breadcrumb span:hover { color:var(--green); }
+.rp-breadcrumb .sep { opacity:0.4; cursor:default; }
+.rp-summary { font-size:13px; color:var(--ink-light); line-height:1.7; }
+.rp-summary-title { font-family:'Playfair Display',serif; font-size:16px; color:var(--ink); margin-bottom:10px; }
+.rp-stage-badge { display:inline-flex; align-items:center; gap:5px; background:var(--green-light); color:var(--green); font-size:11px; padding:3px 10px; border-radius:20px; margin-bottom:12px; font-weight:500; }
+.rp-outcome-title { font-family:'Playfair Display',serif; font-size:16px; color:var(--ink); margin-bottom:6px; }
+.rp-outcome-desc { font-size:13px; color:var(--ink-light); line-height:1.65; margin-bottom:16px; }
+
+/* evidence list */
+.evidence-group { margin-bottom:16px; }
+.evidence-group-title { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px; }
+.evidence-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; background:var(--cream); border:1px solid var(--border); border-radius:10px; margin-bottom:6px; }
+.evidence-item.clickable { cursor:pointer; transition:all 0.15s; }
+.evidence-item.clickable:hover { border-color:var(--green-mid); background:var(--green-light); }
+.evidence-icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+.ei-refl { background:#EFF6FF; color:#2563EB; }
+.ei-artifact { background:var(--gold-light); color:var(--gold); }
+.evidence-label { font-size:12px; color:var(--ink); font-weight:500; }
+.evidence-meta { font-size:11px; color:var(--ink-muted); margin-top:1px; }
+.evidence-arrow { margin-left:auto; font-size:14px; color:var(--ink-muted); align-self:center; }
+
+/* DIE reflection detail */
+.die-back { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--green); cursor:pointer; margin-bottom:16px; font-weight:500; }
+.die-back:hover { opacity:0.7; }
+.die-section { margin-bottom:16px; }
+.die-section-label { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px; font-weight:500; }
+.die-text { font-size:13px; color:var(--ink-light); line-height:1.7; }
+.die-eval-item { display:flex; gap:8px; padding:8px 10px; border-radius:8px; background:var(--cream); border:1px solid var(--border); margin-bottom:6px; font-size:12px; color:var(--ink-light); line-height:1.5; }
+.die-eval-code { font-weight:600; color:var(--green); flex-shrink:0; }
+
+/* ── REPORTS PAGE ── */
+.reports-layout { display:grid; grid-template-columns:260px 1fr; gap:24px; align-items:start; }
+.reports-sidebar { background:var(--warm-white); border:1px solid var(--border); border-radius:12px; padding:18px 16px; position:sticky; top:84px; }
+.reports-sidebar-title { font-family:'Playfair Display',serif; font-size:15px; color:var(--ink); margin-bottom:2px; }
+.reports-sidebar-sub { font-size:11px; color:var(--ink-muted); margin-bottom:14px; }
+.reports-list { display:flex; flex-direction:column; gap:4px; }
+.report-row { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; cursor:pointer; transition:all 0.15s; border:1px solid transparent; }
+.report-row:hover { background:var(--cream); border-color:var(--border); }
+.report-row.active { background:var(--green-light); border-color:var(--green-mid); }
+.report-row-avatar { width:28px; height:28px; border-radius:50%; background:var(--border); color:var(--ink-muted); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; flex-shrink:0; }
+.report-row.ready .report-row-avatar { background:var(--green); color:white; }
+.report-row-name { font-size:13px; color:var(--ink); flex:1; font-weight:500; }
+.report-row-status { font-size:10px; padding:2px 7px; border-radius:10px; font-weight:500; letter-spacing:0.02em; }
+.status-ready { background:var(--green-light); color:var(--green); }
+.status-pending { background:var(--cream); color:var(--ink-muted); border:1px solid var(--border); }
+
+.reports-main { min-height:600px; }
+.report-placeholder { background:var(--warm-white); border:1px dashed var(--border); border-radius:16px; padding:80px 40px; text-align:center; color:var(--ink-muted); font-size:13px; }
+.report-placeholder .ph-icon { font-size:28px; margin-bottom:12px; opacity:0.5; }
+
+.report-doc { background:var(--warm-white); border:1px solid var(--border); border-radius:16px; padding:40px 48px; box-shadow:0 2px 12px rgba(0,0,0,0.04); }
+.report-doc-header { border-bottom:2px solid var(--ink); padding-bottom:20px; margin-bottom:28px; }
+.report-kicker { font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--green); font-weight:500; margin-bottom:6px; }
+.report-doc-title { font-family:'Playfair Display',serif; font-size:32px; color:var(--ink); line-height:1.1; margin-bottom:8px; }
+.report-doc-meta { display:flex; gap:20px; flex-wrap:wrap; font-size:12px; color:var(--ink-muted); }
+.report-doc-meta strong { color:var(--ink); font-weight:500; }
+
+.report-section { margin-bottom:32px; }
+.report-section:last-child { margin-bottom:0; }
+.report-section-label { font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-muted); font-weight:500; margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+.report-narrative { font-size:14px; line-height:1.8; color:var(--ink-light); }
+
+.report-level-banner { background:linear-gradient(135deg,var(--green-light),#D4EDE7); border:1px solid var(--green-mid); border-radius:14px; padding:20px 24px; display:flex; align-items:center; gap:20px; margin-bottom:24px; }
+.report-level-score { font-family:'Playfair Display',serif; font-size:44px; color:var(--green); line-height:1; }
+.report-level-info .report-level-label { font-family:'Playfair Display',serif; font-size:18px; color:var(--ink); margin-bottom:3px; }
+.report-level-info .report-level-sub { font-size:12px; color:var(--ink-light); line-height:1.5; }
+
+.report-stages-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+.report-stage-box { background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.report-stage-name { font-size:12px; color:var(--ink); font-weight:500; margin-bottom:6px; }
+.report-stage-level { font-family:'Playfair Display',serif; font-size:16px; line-height:1.2; }
+.report-stage-level.l1 { color:#E8756A; } .report-stage-level.l2 { color:#F79009; }
+.report-stage-level.l3 { color:var(--gold); } .report-stage-level.l4 { color:var(--green); }
+.report-stage-meta { font-size:10px; color:var(--ink-muted); margin-top:4px; letter-spacing:0.02em; }
+
+.report-outcomes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; }
+.report-outcome-row { display:flex; align-items:flex-start; gap:10px; background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+.report-outcome-code { font-size:11px; font-weight:600; color:var(--green); background:var(--green-light); padding:3px 7px; border-radius:6px; flex-shrink:0; }
+.report-outcome-title-sm { font-size:12px; color:var(--ink-light); line-height:1.45; }
+.report-outcome-count { font-size:10px; color:var(--ink-muted); margin-top:3px; }
+
+.report-highlight { background:var(--cream); border-left:3px solid var(--green); border-radius:0 10px 10px 0; padding:14px 18px; margin-bottom:10px; }
+.report-highlight-meta { display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+.report-highlight-stage { font-size:10px; background:var(--green-light); color:var(--green); padding:2px 8px; border-radius:4px; font-weight:500; }
+.report-highlight-date { font-size:10px; color:var(--ink-muted); }
+.report-highlight-text { font-size:13px; color:var(--ink-light); line-height:1.65; font-style:italic; }
+
+.report-footer { border-top:1px solid var(--border); padding-top:20px; margin-top:32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:11px; color:var(--ink-muted); }
+.report-signature { font-family:'Playfair Display',serif; font-style:italic; color:var(--ink); font-size:13px; }
+
+.pending-card { background:var(--warm-white); border:1px solid var(--border); border-radius:16px; padding:40px 44px; }
+.pending-kicker { font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); font-weight:500; margin-bottom:8px; }
+.pending-title { font-family:'Playfair Display',serif; font-size:24px; color:var(--ink); margin-bottom:8px; }
+.pending-sub { font-size:13px; color:var(--ink-muted); line-height:1.6; margin-bottom:24px; max-width:520px; }
+.pending-progress-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+.pending-metric { background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.pending-metric-label { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:6px; }
+.pending-metric-value { font-family:'Playfair Display',serif; font-size:20px; color:var(--ink); }
+.pending-metric-sub { font-size:11px; color:var(--ink-muted); margin-top:2px; }
+.pending-bar { height:5px; background:var(--border); border-radius:3px; overflow:hidden; margin-top:8px; }
+.pending-bar-fill { height:100%; background:var(--gold); border-radius:3px; }
+.pending-needed { background:#FFF8E1; border:1px solid #FFE08A; border-radius:10px; padding:12px 14px; font-size:12px; color:#7A5E0A; line-height:1.6; }
+
+/* artifact video card */
+.artifact-card { background:#1a3a2a; border-radius:12px; overflow:hidden; cursor:pointer; position:relative; height:130px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; }
+.artifact-play-btn { width:44px; height:44px; border-radius:50%; background:rgba(37,211,102,0.9); display:flex; align-items:center; justify-content:center; }
+.artifact-play-tri { width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; border-left:14px solid white; margin-left:3px; }
+.artifact-label { font-size:11px; color:rgba(255,255,255,0.6); letter-spacing:0.06em; }
+.artifact-label strong { color:white; display:block; font-size:13px; letter-spacing:0; margin-bottom:2px; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="wordmark">Collective</div>
+    <div class="tagline">Inteligência de Aprendizagem Bilíngue</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <div class="nav-item active" id="nav-learning" onclick="showPage('learning')"><span class="nav-icon">◈</span> Diário de Aprendizagem</div>
+    <div class="nav-item" id="nav-family" onclick="showPage('family')"><span class="nav-icon">▷</span> Engajamento Familiar</div>
+    <div class="nav-item" id="nav-reports" onclick="showPage('reports')"><span class="nav-icon">⊞</span> Relatórios</div>
+    <div class="nav-section-label" style="margin-top:12px">Análises</div>
+    <div class="nav-item"><span class="nav-icon">◉</span> Monitoramento</div>
+    <div class="nav-section-label" style="margin-top:12px">Configuração</div>
+    <div class="nav-item"><span class="nav-icon">◎</span> Perfil da Turma</div>
+    <div class="nav-item"><span class="nav-icon">⊡</span> Etapas da Aula</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="teacher-chip">
+      <div class="teacher-avatar">D</div>
+      <div>
+        <div class="teacher-name">Diana</div>
+        <div class="teacher-role">Coordenadora</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  PAGE: LEARNING LOG                        -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page active" id="page-learning">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="page-title">Diário de Aprendizagem</div>
+        <div class="class-badge">Juniors · G2</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" onclick="openAddModal()">＋ Adicionar Registro</button>
+        <button class="btn btn-ghost">⤓ Exportar</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-label">Documentação</div>
+          <div class="stat-value">72<span style="font-size:14px;color:var(--ink-muted)">%</span></div>
+          <div class="stat-sub">52 de 72 objetivos observados</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:72%;background:var(--green)"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Reflexões</div>
+          <div class="stat-value">6<span style="font-size:14px;color:var(--ink-muted)">/9</span></div>
+          <div class="stat-sub">Alunos com ≥3 reflexões</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:67%;background:var(--gold)"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avaliação Média</div>
+          <div class="stat-value">3,1</div>
+          <div class="stat-sub">Em todos os momentos documentados</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:77%;background:var(--green)"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Esta Semana</div>
+          <div class="stat-value">18</div>
+          <div class="stat-sub">Observações registradas</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:85%;background:var(--green)"></div></div>
+        </div>
+      </div>
+      <div class="banner banner-gold">
+        <span>✦</span>
+        <span><strong>1 relatório pronto.</strong> A Ele tem documentação completa nas 7 etapas e todos os 14 objetivos observados. 8 alunos ainda precisam de documentação para desbloquear seus relatórios.</span>
+      </div>
+      <div class="grid-header">
+        <div>
+          <div class="grid-title">Mosaico da Turma</div>
+          <div class="grid-sub">Clique em um aluno para ver o perfil completo e suas reflexões.</div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#ccc"></div>Ainda não</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#E8756A"></div>Iniciante</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F79009"></div>Emergente</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#C9963A"></div>Em desenvolvimento</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#0A7E6E"></div>Proficiente</div>
+        </div>
+      </div>
+      <div class="sunburst-grid" id="learningGrid"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  PAGE: FAMILY ENGAGEMENT                   -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-family">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="page-title">Engajamento Familiar</div>
+        <div class="group-tabs">
+          <div class="group-tab active">Juniors · G2</div>
+          <div class="group-tab">Kids · G3</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost">⤓ Exportar</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-label">Resumos Enviados</div>
+          <div class="stat-value">27</div>
+          <div class="stat-sub">Em 9 famílias · 3 semanas</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:100%;background:var(--green)"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Taxa de Abertura</div>
+          <div class="stat-value">85<span style="font-size:14px;color:var(--ink-muted)">%</span></div>
+          <div class="stat-sub">23 de 27 mensagens abertas</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:85%;background:var(--green)"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Taxa de Resposta</div>
+          <div class="stat-value">63<span style="font-size:14px;color:var(--ink-muted)">%</span></div>
+          <div class="stat-sub">17 de 27 famílias responderam</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:63%;background:var(--gold)"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Embaixadoras</div>
+          <div class="stat-value">3</div>
+          <div class="stat-sub">Famílias que compartilharam a citação</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:33%;background:var(--champion)"></div></div>
+        </div>
+      </div>
+      <div class="banner banner-red">
+        <span>🔴</span>
+        <span><strong>1 família precisa de atenção.</strong> A família da Yas respondeu com preocupações esta semana. Revise a mensagem e faça o acompanhamento.</span>
+      </div>
+      <div class="grid-header">
+        <div>
+          <div class="grid-title">Registro de Engajamento Familiar</div>
+          <div class="grid-sub">Clique em uma família para ver o perfil completo. Cada segmento do anel = um resumo semanal enviado.</div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--champion)"></div>Embaixadora</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Engajada</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--present)"></div>Presente</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--passive)"></div>Passiva</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--unseen)"></div>Não visualizou</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--action)"></div>Precisa de atenção</div>
+        </div>
+      </div>
+      <div class="sunburst-grid" id="familyGrid"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  PAGE: REPORTS                             -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-reports">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="page-title">Relatórios</div>
+        <div class="class-badge">Juniors · G2</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="reportsExportBtn" onclick="exportReport()">⤓ Exportar PDF</button>
+        <button class="btn btn-ghost" id="reportsPrintBtn" onclick="printReport()">🖨️ Imprimir</button>
+      </div>
+    </div>
+    <div class="content reports-layout">
+      <aside class="reports-sidebar">
+        <div class="reports-sidebar-title">Alunos</div>
+        <div class="reports-sidebar-sub">Selecione para ver o relatório</div>
+        <div class="reports-list" id="reportsList"></div>
+      </aside>
+      <section class="reports-main" id="reportsMain"></section>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ── LEARNING LOG MODAL ── -->
+<div class="overlay" id="learningModal">
+  <div class="modal-box" style="max-width:900px">
+    <div class="modal-header">
+      <div class="modal-student">
+        <div class="modal-avatar" id="lModalAvatar"></div>
+        <div>
+          <div class="modal-name" id="lModalName"></div>
+          <div class="modal-meta" id="lModalMeta"></div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeLModal()">✕</button>
+    </div>
+    <div class="lmodal-layout">
+      <!-- LEFT: canvas + outcome chips -->
+      <div class="lmodal-left">
+        <canvas id="lModalCanvas" width="252" height="252" style="display:block;margin:0 auto 6px"></canvas>
+        <div style="font-size:10px;color:var(--ink-muted);text-align:center;margin-bottom:14px">Passe o mouse para explorar · Clique para ver evidências</div>
+        <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px">Objetivos Observados</div>
+        <div class="outcomes-grid" id="lModalOutcomes"></div>
+      </div>
+      <!-- RIGHT: context-sensitive panel -->
+      <div class="lmodal-right" id="lModalRight"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FAMILY ENGAGEMENT MODAL ── -->
+<div class="overlay" id="familyModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-student">
+        <div class="modal-avatar" id="fModalAvatar"></div>
+        <div>
+          <div class="modal-name" id="fModalName"></div>
+          <div class="modal-meta" id="fModalMeta"></div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeFModal()">✕</button>
+    </div>
+    <div class="modal-body-two">
+      <div>
+        <canvas id="fModalCanvas" width="240" height="240" style="display:block;margin:0 auto 16px"></canvas>
+        <div class="section-label">Resumos Semanais</div>
+        <div class="wrap-list" id="fWrapList"></div>
+      </div>
+      <div id="fWrapDetail">
+        <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ink-muted);font-size:13px;padding:40px 0">
+          ← Selecione um resumo para ver detalhes
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD ENTRY MODAL ── -->
+<div class="add-modal" id="addModal">
+  <div class="add-drawer">
+    <div class="drawer-title">Adicionar Observação <button class="modal-close" onclick="closeAddModal()">✕</button></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Aluno</label>
+        <select class="form-select"><option>Ele</option><option>Gab</option><option>Leo</option><option>Livs</option><option>Livv</option><option>Lor</option><option>Mar</option><option>Mig</option><option>Yas</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Etapa da Aula</label>
+        <select class="form-select"><option>Roda de Conversa</option><option>Rotinas</option><option>Trabalho em Grupo</option><option>Escrita</option><option>Leitura</option><option>Fala</option><option>Hora do Brincar</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Data</label><input type="date" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Avaliação (1–4)</label>
+        <select class="form-select"><option value="1">1 — Iniciante</option><option value="2">2 — Emergente</option><option value="3" selected>3 — Em desenvolvimento</option><option value="4">4 — Proficiente</option></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Referência da Evidência</label>
+      <input type="text" class="form-input" placeholder="ex. Leo – roda de conversa – 0611">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nota de Observação</label>
+      <textarea class="form-textarea" placeholder="Descreva o que você observou…"></textarea>
+    </div>
+    <div class="drawer-actions">
+      <button class="btn btn-ghost" onclick="closeAddModal()">Cancelar</button>
+      <button class="btn btn-primary">Salvar Observação</button>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip-box" id="tooltip"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// SHARED DATA
+// ═══════════════════════════════════════════════
+
+const ACTIVITIES  = ['Roda de Conversa','Rotinas','Trabalho em Grupo','Escrita','Leitura','Fala','Hora do Brincar'];
+const ACT_SHORT   = ['RC','RO','TG','ES','LE','FA','HB'];
+const ALL_OUTCOMES= ['SP01','SP02','SP03','SP04','SP05','LI01','LI02','LI03','RD01','WR01','AT01','AT02','AT03','AT04'];
+
+const LEVELS = {
+  champion:{ name:'Embaixadora',       color:'#7C3AED', colorA:(a)=>`rgba(124,58,237,${a})` },
+  engaged: { name:'Engajada',          color:'#0A7E6E', colorA:(a)=>`rgba(10,126,110,${a})`  },
+  present: { name:'Presente',          color:'#2563EB', colorA:(a)=>`rgba(37,99,235,${a})`   },
+  passive: { name:'Passiva',           color:'#C9963A', colorA:(a)=>`rgba(201,150,58,${a})`  },
+  unseen:  { name:'Não visualizou',    color:'#78716C', colorA:(a)=>`rgba(120,113,108,${a})` },
+  action:  { name:'Precisa de atenção',color:'#DC2626', colorA:(a)=>`rgba(220,38,38,${a})` },
+};
+
+// ─── LEARNING LOG STUDENTS ───────────────────
+const students = [
+  { id:'Ele', years:4,
+    actScores:[3,3,3,3,3,4,3],
+    actOutcomes:[
+      ['SP01','SP02','SP05','LI02','LI03','AT01','AT03'],
+      ['SP03','LI01','LI02','LI03','AT02','AT04'],
+      ['SP02','LI03','AT01','AT02','AT03'],
+      ['WR01','AT01','AT03','AT04'],
+      ['RD01','LI03','AT01','AT03'],
+      ['SP01','SP02','SP04','LI03','AT01','AT04'],
+      ['SP05','LI03','AT02','AT03']
+    ],
+    outcomes:['SP01','SP02','SP03','SP04','SP05','LI01','LI02','LI03','RD01','WR01','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Roda de Conversa',date:'06 nov 2025',score:3,text:'A Ele respondeu perguntas em inglês com frases curtas e significativas. Participou ativamente, embora tenha diminuído o ritmo na segunda metade da atividade.'},
+      {stage:'Rotinas',date:'18 nov 2025',score:3,text:'A Ele seguiu instruções em inglês e respondeu perguntas de rotina. Quando perguntada por que estava triste, resumiu a razão em inglês com estímulo.'},
+      {stage:'Trabalho em Grupo',date:'20 nov 2025',score:3,text:'Colaborou com o grupo fazendo perguntas e registrando respostas, participando de forma consistente, embora quieta.'},
+      {stage:'Escrita',date:'13 nov 2025',score:3,text:'A Ele escreveu um parágrafo curto intitulado "My Favourite Season!". Seguiu o texto modelo de perto, usando frases completas e conectores.'},
+      {stage:'Leitura',date:'25 nov 2025',score:3,text:'Leu um texto curto familiar com apoio e demonstrou compreensão respondendo perguntas sobre o conteúdo em inglês.'},
+      {stage:'Fala',date:'20 nov 2025',score:4,text:'A Ele usou perguntas e respostas simples para completar uma tarefa estruturada com uma colega, alternando turnos e mantendo o foco até o fim.'},
+      {stage:'Hora do Brincar',date:'02 dez 2025',score:3,text:'Usou inglês espontaneamente durante brincadeira livre, negociando papéis com colegas em frases curtas.'}
+    ]},
+  { id:'Gab', years:4,
+    actScores:[4,4,null,3,null,null,null],
+    actOutcomes:[['SP01','SP02','SP05','LI03','AT01','AT03'],['SP03','LI02','LI03','AT02','AT04'],[],['WR01','AT01','AT02'],[],[],[]],
+    outcomes:['SP01','SP02','SP03','SP05','LI02','LI03','WR01','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Roda de Conversa',date:'18 nov 2025',score:3.7,text:'O Gab respondeu todas as perguntas em inglês usando tanto linguagem ensaiada quanto espontânea. Muito engajado e participativo.'},
+      {stage:'Rotinas',date:'18 nov 2025',score:4,text:'O Gab demonstra forte automaticidade com a linguagem familiar de rotina e clara compreensão auditiva.'},
+      {stage:'Escrita',date:'13 nov 2025',score:3,text:'O Gab escreveu uma versão personalizada do texto modelo com o mínimo de apoio.'}
+    ]},
+  { id:'Leo', years:1,
+    actScores:[3,4,null,3,null,null,null],
+    actOutcomes:[['SP01','SP02','SP05','LI03','AT01','AT03'],['SP03','LI02','LI03','AT02','AT04'],[],['WR01','AT01'],[],[],[]],
+    outcomes:['SP01','SP02','SP03','SP05','LI02','LI03','WR01','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Roda de Conversa',date:'06 nov 2025',score:3,text:'O Leo respondeu a maioria das perguntas em inglês e acrescentou algumas informações em português. Muito engajado durante a Roda de Conversa.'},
+      {stage:'Rotinas',date:'16 nov 2025',score:4,text:'O Leo demonstra confiança ao usar frases familiares em inglês durante a rotina.'},
+      {stage:'Escrita',date:'13 nov 2025',score:3,text:'O Leo demonstrou compreensão do texto modelo e produziu uma versão similar com orientação.'}
+    ]},
+  { id:'Livs', years:1,
+    actScores:[2,2,null,3,null,null,null],
+    actOutcomes:[['SP01','SP02','LI03','AT01','AT03'],['SP03','LI02','LI03','AT02','AT04'],[],['WR01','AT01','AT03'],[],[],[]],
+    outcomes:['SP01','SP02','SP03','SP05','LI02','LI03','WR01','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Roda de Conversa',date:'13 nov 2025',score:2,text:'A Livs demonstra boa compreensão, mas ainda não se sente confiante para interagir de forma independente em inglês.'},
+      {stage:'Rotinas',date:'16 nov 2025',score:2,text:'A Livs está confortável com frases ensaiadas, mas recorre a gestos ou à voz baixa quando insegura.'},
+      {stage:'Escrita',date:'13 nov 2025',score:3,text:'A Livs entendeu o texto modelo e expressou suas próprias ideias com independência parcial.'}
+    ]},
+  { id:'Livv', years:3,
+    actScores:[3,4,null,null,null,null,null],
+    actOutcomes:[['SP01','SP02','SP05','LI03','AT01','AT03'],['SP03','LI02','LI03','AT02','AT04'],[],[],[],[],[]],
+    outcomes:['SP01','SP02','SP03','SP05','LI02','LI03','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Rotinas',date:'06 nov 2025',score:4,text:'A Livv demonstra grande conforto com o inglês familiar da sala. Lidera etapas de rotina e faz perguntas necessárias com confiança.'},
+      {stage:'Roda de Conversa',date:'06 nov 2025',score:3,text:'A Livv mostra boa compreensão e participa usando o inglês que aprendeu.'}
+    ]},
+  { id:'Lor', years:3,
+    actScores:[3,4,null,4,null,null,null],
+    actOutcomes:[['SP01','SP02','SP05','LI03','AT01','AT03'],['SP03','LI02','LI03','AT02','AT04'],[],['WR01','AT01','AT03','AT04'],[],[],[]],
+    outcomes:['SP01','SP02','SP03','SP05','LI02','LI03','WR01','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Escrita',date:'16 out 2025',score:4,text:'O Lor escreveu um parágrafo curto intitulado "My Favourite Season!!!". Seguiu o modelo guiado de perto e produziu frases completas.'},
+      {stage:'Roda de Conversa',date:'13 nov 2025',score:3,text:'O Lor demonstra forte compreensão e participa ativamente usando o inglês ensaiado que aprendeu.'},
+      {stage:'Rotinas',date:'16 nov 2025',score:4,text:'O Lor demonstra confiança ao usar frases familiares em inglês durante a rotina.'}
+    ]},
+  { id:'Mar', years:0.5,
+    actScores:[3,3,null,2,null,null,null],
+    actOutcomes:[['SP03','LI03','AT02','AT03'],['SP03','LI02','LI03','AT02','AT04'],[],['WR01','AT02'],[],[],[]],
+    outcomes:['SP03','LI02','LI03','WR01','AT02','AT04'],
+    reflections:[
+      {stage:'Rotinas',date:'13 nov 2025',score:3,text:'O Mar mostra disposição para usar inglês familiar durante a rotina. Voluntariar-se para um papel de liderança mostra conforto em estruturas previsíveis de sala.'},
+      {stage:'Escrita',date:'13 nov 2025',score:2,text:'O Mar escreveu um parágrafo curto com apoio substancial da professora e algumas ideias pessoais incluídas.'}
+    ]},
+  { id:'Mig', years:4,
+    actScores:[4,4,null,4,null,null,null],
+    actOutcomes:[['SP01','SP02','SP05','LI03','AT01','AT03'],['SP03','LI02','LI03','AT02','AT04'],[],['WR01','AT01','AT02','AT04'],[],[],[]],
+    outcomes:['SP01','SP02','SP03','SP05','LI02','LI03','WR01','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Escrita',date:'16 out 2025',score:4,text:'O Mig escreveu um parágrafo curto intitulado "I Am a Community Helper". Seguiu o texto modelo com precisão e acrescentou toques pessoais.'},
+      {stage:'Roda de Conversa',date:'06 nov 2025',score:4,text:'O Mig demonstra forte compreensão e crescente capacidade de expressão em contextos conversacionais.'},
+      {stage:'Rotinas',date:'18 nov 2025',score:4,text:'O Mig demonstra grande conforto com o inglês familiar da sala e faz perguntas de rotina com confiança.'}
+    ]},
+  { id:'Yas', years:0.5,
+    actScores:[1,1,null,2,null,null,null],
+    actOutcomes:[['SP01','SP02','LI03','AT01'],['SP03','LI02','LI03','AT02'],[],['WR01','AT02'],[],[],[]],
+    outcomes:['SP01','SP02','SP03','SP05','LI02','LI03','WR01','AT01','AT02','AT03','AT04'],
+    reflections:[
+      {stage:'Rotinas',date:'06 nov 2025',score:1,text:'A Yas parece mais confortável observando a rotina do que iniciando participação verbal.'},
+      {stage:'Roda de Conversa',date:'13 nov 2025',score:1,text:'A Yas mostra dificuldade significativa em compreender inglês conversacional, mesmo com padrões familiares ensaiados.'},
+      {stage:'Escrita',date:'13 nov 2025',score:2,text:'A Yas escreveu um parágrafo curto com apoio significativo da professora.'}
+    ]}
+];
+
+// ─── FAMILY ENGAGEMENT DATA ──────────────────
+const families = [
+  { id:'Ele', caregiver:'Helena & Marco',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Sex 11 Abr, 19:14',openCount:2,level:'engaged',interaction:{type:'audio',duration:18,shared:false},caption:'Esta semana focamos em ampliar o vocabulário dentro do nosso tema e usar as palavras em frases simples. A Ele já consegue reconhecer e falar as novas palavras com mais segurança, especialmente durante as atividades em grupo.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sáb 19 Abr, 09:32',openCount:1,level:'present',interaction:{type:'emoji',emoji:'❤️'},caption:'A Ele mostrou grande progresso na expressão oral esta semana.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Sex 25 Abr, 20:01',openCount:1,level:'champion',interaction:{type:'audio',duration:22,shared:true},caption:'Foi uma semana de grandes conquistas! A Ele liderou a rotina matinal em inglês.'},
+    ]},
+  { id:'Gab', caregiver:'Fernanda',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Sex 11 Abr, 18:55',openCount:3,level:'champion',interaction:{type:'audio',duration:25,shared:true},caption:'Esta semana focamos em ampliar o vocabulário. O Gab demonstra excelente engajamento.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sex 18 Abr, 21:10',openCount:2,level:'engaged',interaction:{type:'text',text:'Ele adorou! Em casa ele já tenta falar em inglês com a gente. Muito obrigada pelo vídeo ❤️'},caption:'O Gab está mostrando confiança crescente nas interações em inglês.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Dom 27 Abr, 11:20',openCount:1,level:'engaged',interaction:{type:'audio',duration:15,shared:false},caption:'Semana produtiva com foco em conversação e expressão oral.'},
+    ]},
+  { id:'Leo', caregiver:'Patrícia & João',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Sáb 12 Abr, 10:44',openCount:1,level:'passive',interaction:null,caption:'O Leo está progredindo bem nas rotinas diárias em inglês.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sex 18 Abr, 19:30',openCount:2,level:'present',interaction:{type:'emoji',emoji:'🌟'},caption:'O Leo mostrou grande confiança durante a Roda de Conversa esta semana.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:false,openedAt:null,openCount:0,level:'unseen',interaction:null,caption:'Resumo semanal do grupo G2.'},
+    ]},
+  { id:'Livs', caregiver:'Camila',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Sex 11 Abr, 22:05',openCount:1,level:'present',interaction:{type:'emoji',emoji:'😍'},caption:'A Livs está desenvolvendo sua compreensão auditiva com ótimos resultados.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sáb 19 Abr, 08:15',openCount:2,level:'engaged',interaction:{type:'text',text:'Nossa que incrível! Não sabia que ela estava tão bem no inglês. Vou reforçar mais em casa!'},caption:'A Livs demonstra progresso consistente na expressão oral.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Sex 25 Abr, 18:50',openCount:1,level:'passive',interaction:null,caption:'Semana de trabalho em grupo com foco em colaboração.'},
+    ]},
+  { id:'Livv', caregiver:'André & Sofia',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Sex 11 Abr, 20:30',openCount:2,level:'champion',interaction:{type:'audio',duration:20,shared:true},caption:'A Livv liderou a rotina matinal em inglês com grande confiança esta semana.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sáb 19 Abr, 14:00',openCount:1,level:'engaged',interaction:{type:'audio',duration:12,shared:false},caption:'Excelente semana para a Livv nas atividades de Roda de Conversa.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Sex 25 Abr, 21:15',openCount:1,level:'engaged',interaction:{type:'emoji',emoji:'💚'},caption:'Semana de conquistas para toda a turma G2.'},
+    ]},
+  { id:'Lor', caregiver:'Beatriz',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:false,openedAt:null,openCount:0,level:'unseen',interaction:null,caption:'Resumo semanal do grupo G2.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Seg 21 Abr, 07:10',openCount:1,level:'passive',interaction:null,caption:'O Lor mostrou grande progresso na escrita esta semana.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Sex 25 Abr, 19:44',openCount:1,level:'present',interaction:{type:'emoji',emoji:'👏'},caption:'Semana de trabalho em grupo produtiva.'},
+    ]},
+  { id:'Mar', caregiver:'Renata & Paulo',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Sáb 12 Abr, 09:00',openCount:1,level:'present',interaction:{type:'emoji',emoji:'🥰'},caption:'O Mar está desenvolvendo bem suas habilidades de expressão oral.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sex 18 Abr, 20:45',openCount:2,level:'engaged',interaction:{type:'audio',duration:16,shared:false},caption:'O Mar participou com entusiasmo das atividades de rotina esta semana.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Sáb 26 Abr, 10:30',openCount:1,level:'passive',interaction:null,caption:'Resumo da semana com foco em colaboração.'},
+    ]},
+  { id:'Mig', caregiver:'Daniela & Roberto',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Sex 11 Abr, 18:40',openCount:4,level:'champion',interaction:{type:'audio',duration:30,shared:true},caption:'O Mig teve uma semana excepcional, demonstrando proficiência em todas as atividades.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sex 18 Abr, 19:00',openCount:2,level:'engaged',interaction:{type:'text',text:'Ele foi até a escola mais feliz esse dia! Falou que foi o melhor dia do ano. Obrigada de coração ❤️'},caption:'O Mig liderou o grupo com confiança nas atividades de Roda de Conversa.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Sex 25 Abr, 20:20',openCount:1,level:'champion',interaction:{type:'audio',duration:18,shared:true},caption:'Mais uma semana de excelência para o Mig.'},
+    ]},
+  { id:'Yas', caregiver:'Luciana',
+    wraps:[
+      {id:'W1',label:'Resumo 1 — Grupo',date:'11 Abr',opened:true,openedAt:'Dom 13 Abr, 16:20',openCount:1,level:'passive',interaction:null,caption:'A Yas está no início da sua jornada em inglês e progredindo no seu próprio ritmo.'},
+      {id:'W2',label:'Resumo 2 — Individual',date:'18 Abr',opened:true,openedAt:'Sex 18 Abr, 23:10',openCount:1,level:'passive',interaction:null,caption:'A Yas está começando a se sentir mais confortável nas rotinas.'},
+      {id:'W3',label:'Resumo 3 — Grupo',date:'25 Abr',opened:true,openedAt:'Sex 25 Abr, 22:45',openCount:2,level:'action',interaction:{type:'text',text:'Estou preocupada. A Yas chegou em casa chorando dizendo que não entende nada. Preciso conversar com vocês.'},caption:'Resumo semanal do grupo G2.'},
+    ]},
+];
+
+// ═══════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item[id^="nav-"]').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// SHARED CANVAS HELPERS
+// ═══════════════════════════════════════════════
+
+function scoreColor(score, alpha) {
+  alpha = alpha||1;
+  if (!score) return `rgba(220,215,208,${alpha})`;
+  if (score<1.5) return `rgba(232,117,106,${alpha})`;
+  if (score<2.5) return `rgba(247,144,9,${alpha})`;
+  if (score<3.5) return `rgba(201,150,58,${alpha})`;
+  return `rgba(10,126,110,${alpha})`;
+}
+
+function levelLabel(score) {
+  if (!score) return 'Ainda não documentado';
+  if (score<1.5) return 'Iniciante';
+  if (score<2.5) return 'Emergente';
+  if (score<3.5) return 'Em desenvolvimento';
+  return 'Proficiente';
+}
+
+function scoreClass(score) {
+  if (!score) return '';
+  if (score<1.5) return 'score-l1';
+  if (score<2.5) return 'score-l2';
+  if (score<3.5) return 'score-l3';
+  return 'score-l4';
+}
+
+function hitTest(canvas, mx, my) {
+  const cx=canvas._cx, cy=canvas._cy;
+  const dx=mx-cx, dy=my-cy;
+  const r=Math.sqrt(dx*dx+dy*dy);
+  let angle=Math.atan2(dy,dx);
+  const segs=canvas._segments||[];
+  for (let i=segs.length-1;i>=0;i--) {
+    const s=segs[i];
+    if (r<s.r1||r>s.r2) continue;
+    let a=angle;
+    while(a<s.startA-0.01) a+=2*Math.PI;
+    while(a>s.startA+2*Math.PI-0.01) a-=2*Math.PI;
+    if (a>=s.startA&&a<=s.endA) return s;
+  }
+  return null;
+}
+
+const tip = document.getElementById('tooltip');
+function showTip(e, text) { tip.textContent=text; tip.style.display='block'; tip.style.left=(e.clientX+12)+'px'; tip.style.top=(e.clientY-8)+'px'; }
+function hideTip() { tip.style.display='none'; }
+
+// ═══════════════════════════════════════════════
+// LEARNING LOG SUNBURST
+// ═══════════════════════════════════════════════
+
+function lCompletion(s) {
+  const docs=s.actScores.filter(x=>x!==null).length;
+  const refs=s.reflections.length;
+  if (docs===ACTIVITIES.length&&refs>=3) return ['pill-complete','✓ Completo'];
+  if (refs>=3) return ['pill-progress',`${refs}/3 reflexões`];
+  return ['pill-start',`${refs}/3 reflexões`];
+}
+
+function buildLearningGrid() {
+  const grid=document.getElementById('learningGrid'); grid.innerHTML='';
+  students.forEach(s=>{
+    const [pc,pt]=lCompletion(s);
+    const card=document.createElement('div'); card.className='sunburst-card';
+    const yearsText = s.years<1 ? '< 1 ano' : (s.years===1 ? '1 ano' : s.years+' anos');
+    card.innerHTML=`<div class="card-pill ${pc}">${pt}</div><canvas width="160" height="160" id="lc_${s.id}"></canvas><div class="student-name-label">${s.id}</div><div class="student-meta-label">${yearsText} de inglês</div>`;
+    card.onclick=()=>openLModal(s.id);
+    grid.appendChild(card);
+    requestAnimationFrame(()=>{ const c=document.getElementById('lc_'+s.id); drawLearningSunburst(c,s); });
+  });
+}
+
+// ─── LEARNING LOG MODAL ─────────────────────
+
+// ── Rich data for Ele only (demo depth) ──────────────────────────────────
+
+const ELE_DATA = {
+  summary: `A Ele está progredindo de forma consistente em todas as áreas, com desempenho sólido em tarefas estruturadas e familiares — rotinas, escrita, leitura e atividades em grupo onde as expectativas são claras. Após 4 anos no programa, ela produz frases completas em inglês, participa ativamente de rotinas e interações em grupo, e demonstra crescente autonomia na fala espontânea, com destaque em atividades de Fala estruturada (Nível 4). Sua principal fronteira de desenvolvimento é sustentar foco e iniciar linguagem sem estímulos, particularmente em momentos de conversa livre, onde o engajamento é forte no início, mas tende a cair conforme a atividade continua. Neste momento, a Ele está performando no Nível 3 (Em Desenvolvimento) na maioria dos objetivos documentados, o que é consistente com a expectativa para uma aluna avançada no programa Juniors.`,
+
+  overallLevel: 'Em Desenvolvimento',
+  overallScore: 3.1,
+
+  actSummaries: {
+    'Roda de Conversa': {
+      summary: `A Ele consegue participar e expressar suas ideias em inglês quando está engajada e estimulada, demonstrando compreensão e habilidades orais em desenvolvimento. As evidências sugerem que sua atenção e participação ativa tendem a diminuir conforme a atividade continua: ela fica mais quieta, às vezes mudando para o português com os colegas. Contribui de forma significativa quando estimulada, mas ainda precisa de apoio para sustentar a escuta e iniciar suas próprias perguntas e comentários.`,
+      evidence: [
+        { type:'reflection', id:'R1', label:'Reflexão 1', date:'06/11/2025', interactive:false },
+        { type:'artifact',   id:'A1', label:'Artefato 1', ref:'ele – roda de conversa – 0611', interactive:false },
+        { type:'reflection', id:'R2', label:'Reflexão 2', date:'14/11/2025', interactive:false },
+        { type:'artifact',   id:'A2', label:'Artefato 2', ref:'ele – roda de conversa – 1411', interactive:false },
+      ]
+    },
+    'Rotinas': {
+      summary: `A Ele segue sequências de rotina com confiança em inglês, demonstrando forte compreensão auditiva e participação consistente. Voluntaria-se para papéis de liderança e colabora de forma confiável com os colegas durante as rotinas em grupo. Responde prontamente a perguntas familiares e reproduz as fórmulas da rotina com pouca hesitação.`,
+      evidence: [
+        { type:'reflection', id:'R3', label:'Reflexão 3', date:'18/11/2025', interactive:false },
+        { type:'artifact',   id:'A3', label:'Artefato 3', ref:'ele – rotinas – 1811', interactive:false },
+      ]
+    },
+    'Trabalho em Grupo': {
+      summary: `Em atividades de grupo, a Ele assume papéis de apoio — fazendo perguntas aos colegas e registrando respostas — e colabora de forma confiável, embora tenda a falar menos quando o grupo é grande. Mantém foco na tarefa e contribui com ideias quando solicitada. O próximo passo é iniciar contribuições de forma mais espontânea.`,
+      evidence: [
+        { type:'reflection', id:'R8', label:'Reflexão 8', date:'20/11/2025', interactive:false },
+        { type:'artifact',   id:'A8', label:'Artefato 8', ref:'ele – grupo – 2011', interactive:false },
+      ]
+    },
+    'Escrita': {
+      summary: `A Ele segue textos modelo de perto e produz frases completas com conectores. Sua escrita mostra controle em desenvolvimento de estruturas familiares, com bom uso de linguagem de sequência. Completa tarefas escritas com autonomia e demonstra atenção aos detalhes do modelo.`,
+      evidence: [
+        { type:'reflection', id:'R4R', label:'Reflexão 4', date:'13/11/2025', interactive:false },
+        { type:'artifact',   id:'A4R', label:'Artefato 4', ref:'ele – escrita – 1311', interactive:false },
+      ]
+    },
+    'Leitura': {
+      summary: `A Ele lê textos curtos familiares com apoio e demonstra compreensão respondendo perguntas sobre o conteúdo em inglês. Reconhece vocabulário recorrente e usa pistas visuais para deduzir significados desconhecidos. Mostra crescente confiança ao ler em voz alta trechos curtos.`,
+      evidence: [
+        { type:'reflection', id:'R5', label:'Reflexão 5', date:'25/11/2025', interactive:false },
+        { type:'artifact',   id:'A5', label:'Artefato 5', ref:'ele – leitura – 2511', interactive:false },
+      ]
+    },
+    'Fala': {
+      summary: `Na Fala estruturada, a Ele performa no Nível 4 (Consolidando). Usa perguntas e respostas simples para completar tarefas com colegas, alternando turnos e mantendo o foco até o fim da atividade. É nesta etapa que sua proficiência em inglês aparece com maior clareza — quando há estrutura e um parceiro, ela inicia, mantém e encerra trocas em inglês com naturalidade.`,
+      evidence: [
+        { type:'reflection', id:'R6', label:'Reflexão 6', date:'20/11/2025', interactive:true },
+        { type:'artifact',   id:'A6', label:'Artefato 6', ref:'ele – atividade de fala – 2011', interactive:true, isVideo:true },
+      ]
+    },
+    'Hora do Brincar': {
+      summary: `Na brincadeira livre, a Ele usa inglês espontaneamente para negociar papéis com colegas em frases curtas. O inglês aparece misturado ao português dependendo do parceiro de brincadeira. Demonstra curiosidade e disposição para experimentar novas expressões aprendidas em sala.`,
+      evidence: [
+        { type:'reflection', id:'R7', label:'Reflexão 7', date:'02/12/2025', interactive:false },
+        { type:'artifact',   id:'A7', label:'Artefato 7', ref:'ele – brincar – 0212', interactive:false },
+      ]
+    },
+  },
+
+  outcomeSummaries: {
+    'SP01': {
+      code:'SP01', title:'Expressar ideias em contextos apropriados para sua idade e proficiência',
+      desc:'Para estes Juniors de 9 anos (1–4 anos de inglês, 2×/semana), isso significa que o aluno consegue falar sobre tópicos familiares usando frases simples, ser compreendido em inglês mesmo com erros, e ajustar o que diz à atividade. A Ele expressa ideias com clareza em contextos estruturados, usando frases curtas e significativas.',
+      evidence:[
+        { type:'reflection', id:'R1',  label:'Reflexão 1', date:'06/11/2025', interactive:false },
+        { type:'artifact',   id:'A1',  label:'Artefato 1', ref:'ele – roda de conversa – 0611', interactive:false },
+        { type:'reflection', id:'R6',  label:'Reflexão 6', date:'20/11/2025', interactive:true },
+        { type:'artifact',   id:'A6',  label:'Artefato 6', ref:'ele – atividade de fala – 2011', interactive:true, isVideo:true },
+      ]
+    },
+    'SP02': {
+      code:'SP02', title:'Participar de diálogos simples em grupo e em duplas em inglês',
+      desc:'A Ele alterna turnos, faz e responde perguntas simples e mantém trocas curtas em inglês com parceiros ou pequenos grupos, com algum apoio de estímulos. Em atividades de Fala estruturada, demonstra autonomia consolidada.',
+      evidence:[
+        { type:'reflection', id:'R6', label:'Reflexão 6', date:'20/11/2025', interactive:true },
+        { type:'artifact',   id:'A6', label:'Artefato 6', ref:'ele – atividade de fala – 2011', interactive:true, isVideo:true },
+      ]
+    },
+    'SP03': {
+      code:'SP03', title:'Usar inglês familiar nas rotinas diárias da sala',
+      desc:'A Ele participa e às vezes lidera sequências de rotina — data, clima, agenda — usando as frases em inglês ensinadas, respondendo a perguntas e contribuindo para o ritual do grupo com confiança.',
+      evidence:[
+        { type:'reflection', id:'R3', label:'Reflexão 3', date:'18/11/2025', interactive:false },
+        { type:'artifact',   id:'A3', label:'Artefato 3', ref:'ele – rotinas – 1811', interactive:false },
+      ]
+    },
+    'SP04': {
+      code:'SP04', title:'Produzir fala conectada simples com linguagem de sequência',
+      desc:'A Ele encadeia frases curtas usando conectores familiares (and, then, after) para descrever ações em ordem, especialmente em atividades de Fala estruturada.',
+      evidence:[
+        { type:'reflection', id:'R6', label:'Reflexão 6', date:'20/11/2025', interactive:true },
+      ]
+    },
+    'SP05': {
+      code:'SP05', title:'Fazer perguntas espontâneas para buscar informação ou esclarecimento',
+      desc:'A Ele faz perguntas em inglês quando precisa de esclarecimento ou quer saber mais, principalmente em contextos de Roda de Conversa e brincadeira livre.',
+      evidence:[
+        { type:'reflection', id:'R1', label:'Reflexão 1', date:'06/11/2025', interactive:false },
+        { type:'reflection', id:'R7', label:'Reflexão 7', date:'02/12/2025', interactive:false },
+      ]
+    },
+    'LI01': {
+      code:'LI01', title:'Seguir instruções simples de sala em inglês',
+      desc:'A Ele segue instruções familiares da professora em inglês sem necessidade de tradução, respondendo prontamente a comandos da rotina.',
+      evidence:[
+        { type:'reflection', id:'R3', label:'Reflexão 3', date:'18/11/2025', interactive:false },
+      ]
+    },
+    'LI02': {
+      code:'LI02', title:'Compreender linguagem falada familiar em contextos de rotina e estruturados',
+      desc:'A Ele demonstra clara compreensão da linguagem falada em contextos conhecidos, respondendo adequadamente e participando do fluxo da atividade.',
+      evidence:[
+        { type:'reflection', id:'R1', label:'Reflexão 1', date:'06/11/2025', interactive:false },
+        { type:'reflection', id:'R3', label:'Reflexão 3', date:'18/11/2025', interactive:false },
+      ]
+    },
+    'LI03': {
+      code:'LI03', title:'Demonstrar compreensão auditiva por meio de ação ou resposta',
+      desc:'A Ele responde fisicamente e verbalmente a estímulos auditivos em inglês em praticamente todos os contextos, mostrando compreensão sólida e consistente.',
+      evidence:[
+        { type:'reflection', id:'R1', label:'Reflexão 1', date:'06/11/2025', interactive:false },
+        { type:'reflection', id:'R3', label:'Reflexão 3', date:'18/11/2025', interactive:false },
+        { type:'reflection', id:'R5', label:'Reflexão 5', date:'25/11/2025', interactive:false },
+      ]
+    },
+    'RD01': {
+      code:'RD01', title:'Ler e entender textos curtos familiares com apoio',
+      desc:'A Ele lê textos curtos familiares com apoio e responde perguntas sobre o conteúdo em inglês, usando pistas visuais e contextuais.',
+      evidence:[
+        { type:'reflection', id:'R5', label:'Reflexão 5', date:'25/11/2025', interactive:false },
+      ]
+    },
+    'WR01': {
+      code:'WR01', title:'Produzir textos escritos curtos usando estruturas e vocabulário familiares',
+      desc:'A Ele produz parágrafos curtos seguindo textos modelo, com frases completas e uso de conectores familiares.',
+      evidence:[
+        { type:'reflection', id:'R4R', label:'Reflexão 4', date:'13/11/2025', interactive:false },
+        { type:'artifact',   id:'A4R', label:'Artefato 4', ref:'ele – escrita – 1311', interactive:false },
+      ]
+    },
+    'AT01': {
+      code:'AT01', title:'Sustentar atenção e participação ativa durante uma atividade',
+      desc:'Em atividades estruturadas — especialmente Fala e Escrita — a Ele sustenta foco do início ao fim. Em conversação aberta, a atenção tende a diminuir no segundo tempo.',
+      evidence:[
+        { type:'reflection', id:'R6', label:'Reflexão 6', date:'20/11/2025', interactive:true },
+        { type:'reflection', id:'R4R', label:'Reflexão 4', date:'13/11/2025', interactive:false },
+      ]
+    },
+    'AT02': {
+      code:'AT02', title:'Colaborar com colegas em tarefas de dupla e grupo',
+      desc:'A Ele colabora com confiabilidade em duplas e pequenos grupos, assumindo papéis de apoio e contribuindo com ideias quando convidada.',
+      evidence:[
+        { type:'reflection', id:'R8', label:'Reflexão 8', date:'20/11/2025', interactive:false },
+        { type:'reflection', id:'R3', label:'Reflexão 3', date:'18/11/2025', interactive:false },
+      ]
+    },
+    'AT03': {
+      code:'AT03', title:'Demonstrar curiosidade e motivação ao engajar com o inglês',
+      desc:'A Ele mostra interesse genuíno em novas palavras e estruturas, pedindo repetição ou esclarecimento e testando expressões aprendidas em novos contextos.',
+      evidence:[
+        { type:'reflection', id:'R1', label:'Reflexão 1', date:'06/11/2025', interactive:false },
+        { type:'reflection', id:'R5', label:'Reflexão 5', date:'25/11/2025', interactive:false },
+      ]
+    },
+    'AT04': {
+      code:'AT04', title:'Tomar iniciativa e voluntariar-se em interações na sala',
+      desc:'A Ele voluntaria-se para papéis de liderança em rotinas familiares e contribui com ideias próprias em Escrita e Fala, embora ainda precise de estímulo para iniciar em grupos maiores.',
+      evidence:[
+        { type:'reflection', id:'R3',  label:'Reflexão 3', date:'18/11/2025', interactive:false },
+        { type:'reflection', id:'R4R', label:'Reflexão 4', date:'13/11/2025', interactive:false },
+      ]
+    },
+  },
+
+  reflection4: {
+    id: 'R6', date: '20/11/2025', stage: 'Atividade de Fala', student: 'Ele',
+    describe: `Durante uma atividade de fala, os alunos trabalharam em duplas para falar sobre suas rotinas diárias usando cartões com imagens e estímulos no quadro. As duplas alternaram turnos fazendo e respondendo perguntas como "What time do you…?" e "What do you do after…?" Quando chegou sua vez, a Ele olhou para sua parceira, fez as perguntas do seu cartão em inglês e escutou as respostas. Em seguida, deu as suas próprias, como "I wake up at seven" e "I do homework and then I play", às vezes acrescentando informações extras como "I play with my brother". Manteve o foco na parceira e na tarefa, verificando brevemente uma palavra em português comigo ou com a parceira quando necessário e retornando ao inglês. Completou seus turnos, fez todas as perguntas do seu cartão e participou até o fim da atividade.`,
+    interpret: `Isso sugere que a Ele consegue usar perguntas e respostas simples em inglês para completar uma tarefa estruturada de fala com uma colega. Ela não apenas responde aos estímulos, mas também os usa para iniciar perguntas e manter a interação. Suas frases curtas e claras e os detalhes extras ocasionais mostram crescente confiança para expressar suas ideias em inglês durante atividades de fala planejadas. As mudanças rápidas para o português parecem servir principalmente para esclarecer significados, após o que ela retorna ao inglês, indicando que o inglês está se tornando mais utilizável para ela em interações com colegas quando há apoio e estrutura claros. Seu foco sustentado e a alternância de turnos apontam para progresso na manutenção do engajamento e da participação do início ao fim.`,
+    evaluate: [
+      { code:'SP01', level:'3 – Em Desenvolvimento', reason:'ela expressou suas ideias em inglês usando frases curtas e significativas, e às vezes acrescentou detalhes extras, mostrando capacidade em desenvolvimento para falar sobre sua rotina em um contexto familiar e apoiado.' },
+      { code:'SP02', level:'4 – Consolidando', reason:'ela tanto fez quanto respondeu perguntas com a parceira em inglês, alternando turnos e mantendo a interação da dupla com autonomia.' },
+      { code:'AT01', level:'4 – Consolidando', reason:'manteve o foco na tarefa, seguiu a sequência de perguntas e permaneceu ativamente engajada com a parceira durante toda a atividade, sem se desligar.' },
+    ]
+  }
+};
+
+// Tag counts per outcome per student (for shading) — only Ele has detailed counts
+const ELE_TAG_COUNTS = {
+  'SP01':2,'SP02':3,'SP03':1,'SP04':1,'SP05':2,
+  'LI01':1,'LI02':2,'LI03':6,'RD01':1,'WR01':1,
+  'AT01':5,'AT02':3,'AT03':5,'AT04':3
+};
+
+// ── OUTCOME METADATA ────────────────────────────────────────────────────────
+const OUTCOME_META = {
+  'SP01':{ title:'Expressar ideias em contextos apropriados para sua idade e proficiência' },
+  'SP02':{ title:'Participar de diálogos simples em grupo e em duplas em inglês' },
+  'SP03':{ title:'Usar inglês familiar nas rotinas diárias da sala' },
+  'SP04':{ title:'Produzir fala conectada simples com linguagem de sequência' },
+  'SP05':{ title:'Fazer perguntas espontâneas para buscar informação ou esclarecimento' },
+  'LI01':{ title:'Seguir instruções simples de sala em inglês' },
+  'LI02':{ title:'Compreender linguagem falada familiar em contextos de rotina e estruturados' },
+  'LI03':{ title:'Demonstrar compreensão auditiva por meio de ação ou resposta' },
+  'RD01':{ title:'Ler e entender textos curtos familiares com apoio' },
+  'WR01':{ title:'Produzir textos escritos curtos usando estruturas e vocabulário familiares' },
+  'AT01':{ title:'Sustentar atenção e participação ativa durante uma atividade' },
+  'AT02':{ title:'Colaborar com colegas em tarefas de dupla e grupo' },
+  'AT03':{ title:'Demonstrar curiosidade e motivação ao engajar com o inglês' },
+  'AT04':{ title:'Tomar iniciativa e voluntariar-se em interações na sala' },
+};
+
+// ── SUNBURST WITH SHADING ────────────────────────────────────────────────────
+function drawLearningSunburst(canvas, student) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, cx = W/2, cy = H/2;
+  const n = ACTIVITIES.length, segAngle = (2*Math.PI)/n, gap = 0.06;
+  const holeR = W*0.13, inner = W*0.30, outer = W*0.46;
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath(); ctx.arc(cx,cy,holeR,0,2*Math.PI); ctx.fillStyle='#FAF7F2'; ctx.fill();
+  canvas._segments = []; canvas._cx = cx; canvas._cy = cy;
+
+  // Tag counts for shading (Ele-only; others use flat)
+  const tagCounts = (student.id === 'Ele') ? ELE_TAG_COUNTS : null;
+
+  for (let i = 0; i < n; i++) {
+    const sA = -Math.PI/2 + i*segAngle + gap/2, eA = sA + segAngle - gap;
+    const score = student.actScores[i];
+    const outs = student.actOutcomes[i];
+
+    // Inner ring (activity level — solid colour)
+    ctx.beginPath(); ctx.moveTo(cx+holeR*Math.cos(sA), cy+holeR*Math.sin(sA));
+    ctx.arc(cx,cy,inner,sA,eA); ctx.arc(cx,cy,holeR,eA,sA,true); ctx.closePath();
+    ctx.fillStyle = scoreColor(score, 0.9); ctx.fill();
+    ctx.strokeStyle = '#FAF7F2'; ctx.lineWidth = 1.5; ctx.stroke();
+    canvas._segments.push({type:'activity', idx:i, r1:holeR, r2:inner, startA:sA, endA:eA});
+
+    // Outer ring (outcomes — shaded by tag count)
+    if (outs && outs.length > 0) {
+      const maxCount = tagCounts ? Math.max(...outs.map(c => tagCounts[c]||1)) : 1;
+      const oSeg = (segAngle - gap) / outs.length;
+      outs.forEach((code, j) => {
+        const os = sA + j*oSeg, oe = os + oSeg - 0.01;
+        const count = tagCounts ? (tagCounts[code]||1) : 1;
+        const shade = tagCounts ? (0.25 + 0.5*(count/maxCount)) : 0.6;
+        ctx.beginPath(); ctx.moveTo(cx+inner*Math.cos(os), cy+inner*Math.sin(os));
+        ctx.arc(cx,cy,outer,os,oe); ctx.arc(cx,cy,inner,oe,os,true); ctx.closePath();
+        ctx.fillStyle = scoreColor(score, shade); ctx.fill();
+        ctx.strokeStyle = '#FAF7F2'; ctx.lineWidth = 1.5; ctx.stroke();
+        canvas._segments.push({type:'outcome', actIdx:i, code, count, r1:inner, r2:outer, startA:os, endA:oe});
+      });
+    } else {
+      ctx.beginPath(); ctx.moveTo(cx+inner*Math.cos(sA), cy+inner*Math.sin(sA));
+      ctx.arc(cx,cy,outer,sA,eA); ctx.arc(cx,cy,inner,eA,sA,true); ctx.closePath();
+      ctx.fillStyle = 'rgba(220,215,208,0.25)'; ctx.fill();
+      ctx.strokeStyle = '#FAF7F2'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // Activity label
+    const lr = (holeR+inner)/2, mA = (sA+eA)/2;
+    ctx.save(); ctx.translate(cx+lr*Math.cos(mA), cy+lr*Math.sin(mA)); ctx.rotate(mA+Math.PI/2);
+    ctx.font = `500 ${W*0.048}px DM Sans`; ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.textAlign = 'center';
+    ctx.fillText(ACT_SHORT[i], 0, 4); ctx.restore();
+  }
+}
+
+// ── MODAL STATE ──────────────────────────────────────────────────────────────
+let lModalStudent = null;
+let lActiveChip = null;
+
+function openLModal(id) {
+  lModalStudent = students.find(s => s.id === id);
+  if (!lModalStudent) return;
+  const s = lModalStudent;
+  lActiveChip = null;
+
+  document.getElementById('lModalAvatar').textContent = s.id[0];
+  document.getElementById('lModalName').textContent = s.id;
+  const yearsText = s.years<1 ? 'Menos de 1 ano' : (s.years===1 ? '1 ano' : s.years+' anos');
+  document.getElementById('lModalMeta').textContent = yearsText + ' de inglês · Juniors G2';
+
+  const mc = document.getElementById('lModalCanvas');
+  drawLearningSunburst(mc, s);
+
+  mc.onmousemove = function(e) {
+    const rect = mc.getBoundingClientRect();
+    const mx = (e.clientX-rect.left)*(mc.width/rect.width), my = (e.clientY-rect.top)*(mc.height/rect.height);
+    const hit = hitTest(mc, mx, my);
+    if (hit) {
+      if (hit.type==='activity') showTip(e, `${ACTIVITIES[hit.idx]}: ${levelLabel(s.actScores[hit.idx])}`);
+      else showTip(e, `${hit.code} × ${hit.count||1}`);
+    } else hideTip();
+  };
+  mc.onmouseleave = hideTip;
+
+  mc.onclick = function(e) {
+    hideTip();
+    const rect = mc.getBoundingClientRect();
+    const mx = (e.clientX-rect.left)*(mc.width/rect.width), my = (e.clientY-rect.top)*(mc.height/rect.height);
+    const hit = hitTest(mc, mx, my);
+    if (!hit) return;
+    if (hit.type === 'activity') {
+      showStagePanel(ACTIVITIES[hit.idx]);
+    } else {
+      showOutcomePanel(hit.code);
+      setActiveChip(hit.code);
+    }
+  };
+
+  // Build outcome chips
+  const og = document.getElementById('lModalOutcomes'); og.innerHTML = '';
+  ALL_OUTCOMES.forEach(code => {
+    const obs = s.outcomes.includes(code);
+    const chip = document.createElement('div');
+    chip.className = 'outcome-chip' + (obs?' observed':'');
+    chip.innerHTML = `<div class="outcome-dot"></div>${code}`;
+    chip.dataset.code = code;
+    if (obs) chip.onclick = () => { showOutcomePanel(code); setActiveChip(code); };
+    og.appendChild(chip);
+  });
+
+  // Default: show summary
+  showSummaryPanel();
+  document.getElementById('learningModal').classList.add('open');
+}
+
+function setActiveChip(code) {
+  document.querySelectorAll('#lModalOutcomes .outcome-chip').forEach(c => c.classList.remove('active-chip'));
+  const chip = document.querySelector(`#lModalOutcomes [data-code="${code}"]`);
+  if (chip) chip.classList.add('active-chip');
+  lActiveChip = code;
+}
+function clearActiveChip() {
+  document.querySelectorAll('#lModalOutcomes .outcome-chip').forEach(c => c.classList.remove('active-chip'));
+  lActiveChip = null;
+}
+
+// ── RIGHT PANEL RENDERERS ────────────────────────────────────────────────────
+
+function rpanel() { return document.getElementById('lModalRight'); }
+
+function showSummaryPanel() {
+  clearActiveChip();
+  const s = lModalStudent;
+  const isEle = s.id === 'Ele';
+  const summaryText = isEle ? ELE_DATA.summary : `O resumo detalhado de progresso para ${s.id} aparecerá aqui quando as reflexões forem concluídas.`;
+
+  rpanel().innerHTML = `
+    <div class="rp-breadcrumb"><span onclick="showSummaryPanel()">${s.id}</span></div>
+    <div class="rp-summary-title">Visão Geral do Progresso</div>
+    <div class="rp-summary">${summaryText}</div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+      <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:10px">Resumo rápido</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        ${s.actScores.map((sc,i)=> sc!==null ? `<div style="background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px"><div style="font-weight:500;color:var(--ink)">${ACT_SHORT[i]}</div><div style="color:${sc>=3.5?'var(--green)':sc>=2.5?'var(--gold)':'#E8756A'};margin-top:1px">${levelLabel(sc)}</div></div>` : '').join('')}
+      </div>
+    </div>`;
+}
+
+function showStagePanel(stage) {
+  clearActiveChip();
+  const s = lModalStudent;
+  const isEle = s.id === 'Ele';
+  const data = isEle && ELE_DATA.actSummaries[stage];
+  const actIdx = ACTIVITIES.indexOf(stage);
+  const score = s.actScores[actIdx];
+
+  rpanel().innerHTML = `
+    <div class="rp-breadcrumb">
+      <span onclick="showSummaryPanel()">${s.id}</span>
+      <span class="sep">›</span>
+      <span>${stage}</span>
+    </div>
+    <div class="rp-stage-badge">${stage} · ${levelLabel(score)}</div>
+    <div class="rp-summary-title">Resumo da Etapa</div>
+    <div class="rp-summary" style="margin-bottom:20px">${data ? data.summary : `As evidências para ${stage} aparecerão conforme as reflexões forem documentadas.`}</div>
+    ${data ? `
+    <div style="border-top:1px solid var(--border);padding-top:16px">
+      <div class="evidence-group-title">Evidências Correspondentes</div>
+      ${renderEvidenceList(data.evidence, stage)}
+    </div>` : ''}`;
+}
+
+function showOutcomePanel(code) {
+  const s = lModalStudent;
+  const isEle = s.id === 'Ele';
+  const meta = OUTCOME_META[code] || {};
+  const data = isEle && ELE_DATA.outcomeSummaries[code];
+  const tagCount = isEle ? (ELE_TAG_COUNTS[code]||0) : 0;
+
+  rpanel().innerHTML = `
+    <div class="rp-breadcrumb">
+      <span onclick="showSummaryPanel()">${s.id}</span>
+      <span class="sep">›</span>
+      <span>${code}</span>
+    </div>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:var(--green-light);border:1px solid var(--green-mid);border-radius:8px;padding:5px 10px;margin-bottom:12px">
+      <span style="font-size:12px;font-weight:600;color:var(--green)">${code}</span>
+      <span style="font-size:10px;color:var(--ink-muted)">× ${tagCount} registradas</span>
+    </div>
+    <div class="rp-outcome-title">${meta.title||code}</div>
+    <div class="rp-outcome-desc">${data ? data.desc : 'Descrição completa do objetivo disponível no currículo.'}</div>
+    ${data ? `
+    <div style="border-top:1px solid var(--border);padding-top:16px">
+      <div class="evidence-group-title">Evidências Correspondentes</div>
+      ${renderEvidenceList(data.evidence, code)}
+    </div>` : ''}`;
+}
+
+function renderEvidenceList(items, context) {
+  if (!items || items.length === 0) return '<div style="font-size:12px;color:var(--ink-muted);font-style:italic">Nenhuma evidência documentada ainda.</div>';
+
+  let html = '';
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const isInteractive = item.interactive;
+    const iconClass = item.type === 'reflection' ? 'ei-refl' : 'ei-artifact';
+    const icon = item.type === 'reflection' ? '📝' : '🎬';
+    const label = item.type === 'reflection' ? item.label + ': ' + item.date : item.label + ': ' + item.ref;
+    const clickable = isInteractive ? ' clickable' : '';
+    const onclick = isInteractive
+      ? (item.type === 'reflection' ? `onclick="showDIEPanel('${item.id}','${context}')"` : `onclick="showVideoPanel('${item.id}','${context}')"`)
+      : '';
+    const arrow = isInteractive ? '<div class="evidence-arrow">›</div>' : '';
+    html += `<div class="evidence-item${clickable}" ${onclick}>
+      <div class="evidence-icon ${iconClass}">${icon}</div>
+      <div><div class="evidence-label">${label}</div><div class="evidence-meta">${isInteractive?'Clique para ver':'Ver no registro completo de evidências'}</div></div>${arrow}
+    </div>`;
+  }
+  return html;
+}
+
+function showDIEPanel(reflId, context) {
+  const s = lModalStudent;
+  const refl = ELE_DATA.reflection4; // only R4 has full data
+
+  rpanel().innerHTML = `
+    <div class="die-back" onclick="restoreContext('${context}')">← Voltar para evidências</div>
+    <div class="rp-breadcrumb" style="margin-top:-4px;margin-bottom:16px">
+      <span onclick="showSummaryPanel()">${s.id}</span>
+      <span class="sep">›</span>
+      <span onclick="restoreContext('${context}')">${context}</span>
+      <span class="sep">›</span>
+      <span>${refl.label||'Reflexão 4'}</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+      <div class="rp-stage-badge">${refl.stage}</div>
+      <div style="font-size:11px;color:var(--ink-muted)">${refl.date} · ${refl.student}</div>
+    </div>
+
+    <div class="die-section">
+      <div class="die-section-label">📋 Descrever</div>
+      <div class="die-text">${refl.describe}</div>
+    </div>
+    <div class="die-section">
+      <div class="die-section-label">💡 Interpretar</div>
+      <div class="die-text">${refl.interpret}</div>
+    </div>
+    <div class="die-section">
+      <div class="die-section-label">⭐ Avaliar</div>
+      ${refl.evaluate.map(ev=>`<div class="die-eval-item"><div class="die-eval-code">${ev.code}</div><div><strong>${ev.level}</strong> — ${ev.reason}</div></div>`).join('')}
+    </div>`;
+}
+
+function showVideoPanel(artId, context) {
+  const s = lModalStudent;
+  rpanel().innerHTML = `
+    <div class="die-back" onclick="restoreContext('${context}')">← Voltar para evidências</div>
+    <div class="rp-breadcrumb" style="margin-top:-4px;margin-bottom:16px">
+      <span onclick="showSummaryPanel()">${s.id}</span>
+      <span class="sep">›</span>
+      <span onclick="restoreContext('${context}')">${context}</span>
+      <span class="sep">›</span>
+      <span>Artefato 4</span>
+    </div>
+    <div style="font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px">Gravação de Observação em Sala</div>
+    <div class="artifact-card" id="videoCard" onclick="playArtifact()">
+      <div class="artifact-play-btn"><div class="artifact-play-tri"></div></div>
+      <div class="artifact-label"><strong>Livv – atividade de fala – 2011</strong>Professora Ana · G2 · 20 nov 2025</div>
+    </div>
+    <div style="font-size:11px;color:var(--ink-muted);margin-bottom:16px">Clique no cartão para reproduzir · 2:34 min</div>
+    <div style="background:var(--green-light);border:1px solid var(--green-mid);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--green-mid);color:var(--ink-light)">
+      <div style="font-weight:500;color:var(--green);margin-bottom:4px">Conectado a este artefato</div>
+      Reflexão 4 — 20/11/2025 · SP01 × 1, SP02 × 1, AT01 × 1
+    </div>`;
+}
+
+function playArtifact() {
+  const card = document.getElementById('videoCard');
+  if (!card) return;
+  card.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="width:36px;height:36px;border-radius:50%;background:rgba(37,211,102,0.9);display:flex;align-items:center;justify-content:center">
+        <div style="width:10px;height:10px;background:white;border-radius:2px"></div>
+      </div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.6)">Reproduzindo · 2:34</div>
+      <div style="width:80%;height:3px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden">
+        <div id="artProg" style="height:100%;background:#25D366;width:0%;transition:width 4s linear"></div>
+      </div>
+    </div>`;
+  setTimeout(()=>{ const p=document.getElementById('artProg'); if(p){p.style.width='100%';}},50);
+}
+
+function restoreContext(context) {
+  if (ACTIVITIES.includes(context)) {
+    showStagePanel(context);
+  } else if (Object.keys(OUTCOME_META).includes(context)) {
+    showOutcomePanel(context);
+    setActiveChip(context);
+  } else {
+    showSummaryPanel();
+  }
+}
+
+function closeLModal() { document.getElementById('learningModal').classList.remove('open'); hideTip(); }
+document.getElementById('learningModal').addEventListener('click',function(e){ if(e.target===this) closeLModal(); });
+
+// ═══════════════════════════════════════════════
+// FAMILY ENGAGEMENT SUNBURST
+// ═══════════════════════════════════════════════
+
+function drawFamilySunburst(canvas, family) {
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height, cx=W/2, cy=H/2;
+  const n=family.wraps.length, segAngle=(2*Math.PI)/n, gap=0.06;
+  const holeR=W*0.13, inner=W*0.24, mid=W*0.35, outer=W*0.46;
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath(); ctx.arc(cx,cy,holeR,0,2*Math.PI); ctx.fillStyle='#FAF7F2'; ctx.fill();
+  canvas._segments=[]; canvas._cx=cx; canvas._cy=cy;
+
+  family.wraps.forEach((w,i)=>{
+    const sA=-Math.PI/2+i*segAngle+gap/2, eA=sA+segAngle-gap;
+    const lv=LEVELS[w.level];
+    const col=lv.colorA(0.9), colMid=w.opened?lv.colorA(0.65):LEVELS.unseen.colorA(0.3);
+    const colIn=w.interaction?lv.colorA(0.4):LEVELS.unseen.colorA(0.15);
+
+    const arc=(r1,r2,fill)=>{
+      ctx.beginPath(); ctx.moveTo(cx+r1*Math.cos(sA),cy+r1*Math.sin(sA));
+      ctx.arc(cx,cy,r2,sA,eA); ctx.arc(cx,cy,r1,eA,sA,true); ctx.closePath();
+      ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle='#FAF7F2'; ctx.lineWidth=1.5; ctx.stroke();
+    };
+    arc(mid,outer,col); arc(inner,mid,colMid); arc(holeR,inner,colIn);
+
+    const lr=(mid+outer)/2, mA=(sA+eA)/2;
+    ctx.save(); ctx.translate(cx+lr*Math.cos(mA),cy+lr*Math.sin(mA)); ctx.rotate(mA+Math.PI/2);
+    ctx.font=`500 ${W*0.05}px DM Sans`; ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.textAlign='center';
+    ctx.fillText('R'+(i+1),0,4); ctx.restore();
+
+    canvas._segments.push({wrapIdx:i,ring:'outer',r1:mid,r2:outer,startA:sA,endA:eA});
+    canvas._segments.push({wrapIdx:i,ring:'middle',r1:inner,r2:mid,startA:sA,endA:eA});
+    canvas._segments.push({wrapIdx:i,ring:'inner',r1:holeR,r2:inner,startA:sA,endA:eA});
+  });
+}
+
+function fOverallPill(family) {
+  if (family.wraps.some(w=>w.level==='action')) return ['pill-action','🔴 Precisa atenção'];
+  if (family.wraps.some(w=>w.level==='champion')) return ['pill-champion','🟣 Embaixadora'];
+  return ['pill-ok','✓ Engajada'];
+}
+
+function buildFamilyGrid() {
+  const grid=document.getElementById('familyGrid'); grid.innerHTML='';
+  families.forEach(f=>{
+    const [pc,pt]=fOverallPill(f);
+    const card=document.createElement('div'); card.className='sunburst-card';
+    card.innerHTML=`<div class="card-pill ${pc}">${pt}</div><canvas width="160" height="160" id="fc_${f.id}"></canvas><div class="student-name-label">${f.id}</div><div class="caregiver-label">${f.caregiver}</div>`;
+    card.onclick=()=>openFModal(f.id);
+    grid.appendChild(card);
+    requestAnimationFrame(()=>{ const c=document.getElementById('fc_'+f.id); drawFamilySunburst(c,f); });
+  });
+}
+
+// ─── FAMILY MODAL ────────────────────────────
+let fModalFamily=null;
+
+function openFModal(id) {
+  fModalFamily=families.find(f=>f.id===id);
+  if (!fModalFamily) return;
+  const f=fModalFamily;
+  document.getElementById('fModalAvatar').textContent=f.id[0];
+  document.getElementById('fModalName').textContent=f.id;
+  document.getElementById('fModalMeta').textContent=`${f.caregiver} · Juniors G2`;
+
+  const mc=document.getElementById('fModalCanvas');
+  drawFamilySunburst(mc,f);
+  mc.onmousemove=function(e){
+    const rect=mc.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(mc.width/rect.width), my=(e.clientY-rect.top)*(mc.height/rect.height);
+    const hit=hitTest(mc,mx,my);
+    if (hit) {
+      const w=f.wraps[hit.wrapIdx];
+      let text='';
+      if (hit.ring==='outer') text=`${w.label} · ${LEVELS[w.level].name}`;
+      else if (hit.ring==='middle') text=w.opened?`Aberto · ${w.openedAt} · ${w.openCount}x`:'Não aberto';
+      else text=w.interaction?`Interagiu · ${w.interaction.type}`:'Sem interação';
+      showTip(e,text);
+    } else hideTip();
+  };
+  mc.onmouseleave=hideTip;
+  mc.onclick=function(e){
+    const rect=mc.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(mc.width/rect.width), my=(e.clientY-rect.top)*(mc.height/rect.height);
+    const hit=hitTest(mc,mx,my);
+    if (hit) showFWrapDetail(hit.wrapIdx);
+  };
+
+  const wl=document.getElementById('fWrapList'); wl.innerHTML='';
+  f.wraps.forEach((w,i)=>{
+    const row=document.createElement('div'); row.className='wrap-row'; row.id='fwr_'+i;
+    row.innerHTML=`<div class="wrap-dot" style="background:${LEVELS[w.level].color}"></div><div class="wrap-row-name">${w.label}</div><div class="wrap-row-date">${w.date}</div>`;
+    row.onclick=()=>showFWrapDetail(i);
+    wl.appendChild(row);
+  });
+
+  document.getElementById('fWrapDetail').innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ink-muted);font-size:13px;padding:40px 0">← Selecione um resumo para ver detalhes</div>`;
+  document.getElementById('familyModal').classList.add('open');
+}
+
+function showFWrapDetail(idx) {
+  if (!fModalFamily) return;
+  const w=fModalFamily.wraps[idx];
+  document.querySelectorAll('.wrap-row').forEach((r,i)=>r.classList.toggle('selected',i===idx));
+
+  const waveBars=()=>{let b='';for(let i=0;i<28;i++){const h=Math.max(3,4+Math.sin(i*0.5)*6+(i%3)*1.5);b+=`<div class="waveform-bar" style="height:${h}px"></div>`;}return b;};
+
+  let intHTML='';
+  if (w.interaction) {
+    const int=w.interaction;
+    if (int.type==='audio') {
+      const mm=Math.floor(int.duration/60), ss=int.duration%60;
+      intHTML=`<div class="int-label">Resposta da família</div><div class="audio-bubble"><div class="play-dot"><div class="play-tri"></div></div><div class="waveform">${waveBars()}</div><div style="font-size:11px;color:#7faa7f;flex-shrink:0">${mm}:${ss<10?'0':''}${ss}</div></div>${int.shared?'<div style="font-size:11px;color:var(--champion);margin-top:4px">🟣 Compartilhou a citação de Karen Mapp</div>':''}`;
+    } else if (int.type==='text') {
+      intHTML=`<div class="int-label">Mensagem da família</div><div class="wa-bubble">${int.text}<div class="wa-time">✓✓</div></div>`;
+    } else if (int.type==='emoji') {
+      intHTML=`<div class="int-label">Reação da família</div><div style="font-size:32px;margin:6px 0 2px">${int.emoji}</div><div style="font-size:11px;color:var(--ink-muted)">Reação com emoji</div>`;
+    }
+  } else {
+    intHTML=`<div style="font-size:12px;color:var(--ink-muted);font-style:italic">Sem interação registrada para este resumo.</div>`;
+  }
+
+  const openedHTML=w.opened
+    ?`<div class="seg-info"><div class="seg-info-title">Aberto</div><div class="seg-info-value">${w.openedAt}</div><div class="seg-info-meta">Visualizado ${w.openCount} ${w.openCount>1?'vezes':'vez'}</div></div>`
+    :`<div class="seg-info" style="border-color:var(--unseen-border)"><div class="seg-info-title">Status</div><div class="seg-info-value" style="color:var(--unseen)">Não aberto</div><div class="seg-info-meta">Mensagem entregue, mas não lida</div></div>`;
+
+  document.getElementById('fWrapDetail').innerHTML=`
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <div style="font-family:'Playfair Display',serif;font-size:16px">${w.label}</div>
+        <div class="level-badge badge-${w.level}">${LEVELS[w.level].name}</div>
+      </div>
+      <div class="montage-preview" style="height:140px" id="mp_${idx}">
+        <div class="montage-label">COLLECTIVE</div>
+        <div class="montage-center">
+          <div class="montage-play"><div class="montage-play-tri"></div></div>
+          <div class="montage-title">${w.label} · ${fModalFamily.id}</div>
+          <div class="montage-sub">Professora Ana · G2 · ${w.date}</div>
+        </div>
+        <div class="montage-dots">
+          ${[0,1,2,3,4].map(()=>'<div class="montage-dot-el"></div>').join('')}
+        </div>
+        <div class="montage-progress"><div class="montage-progress-fill" id="mpf_${idx}"></div></div>
+      </div>
+      <div class="caption-card">${w.caption}<div class="caption-attr">— Professora Ana, G2</div></div>
+      <div class="divider"></div>
+      ${openedHTML}
+      <div style="margin-top:12px">${intHTML}</div>
+    </div>`;
+
+  const mp=document.getElementById('mp_'+idx);
+  if (mp) mp.onclick=function(){
+    const fill=document.getElementById('mpf_'+idx);
+    const dots=mp.querySelectorAll('.montage-dot-el');
+    if(fill){ fill.style.transition='width 4s linear'; fill.style.width='100%'; dots.forEach((d,i)=>setTimeout(()=>{d.style.background='#25D366';},i*800)); }
+  };
+}
+
+function closeFModal() { document.getElementById('familyModal').classList.remove('open'); hideTip(); }
+document.getElementById('familyModal').addEventListener('click',function(e){ if(e.target===this) closeFModal(); });
+
+// ═══════════════════════════════════════════════
+// ADD MODAL
+// ═══════════════════════════════════════════════
+
+function openAddModal()  { document.getElementById('addModal').classList.add('open'); }
+function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+document.getElementById('addModal').addEventListener('click',function(e){ if(e.target===this) closeAddModal(); });
+
+// ─── Group tab toggle ─────────────────────────
+document.querySelectorAll('.group-tab').forEach(tab=>{
+  tab.onclick=function(){ document.querySelectorAll('.group-tab').forEach(t=>t.classList.remove('active')); this.classList.add('active'); };
+});
+
+// ═══════════════════════════════════════════════
+// REPORTS PAGE
+// ═══════════════════════════════════════════════
+
+let activeReportId = null;
+
+function isReportReady(s) {
+  const allStagesDocumented = s.actScores.every(x => x !== null);
+  const allOutcomesObserved = s.outcomes.length === ALL_OUTCOMES.length;
+  const enoughReflections = s.reflections.length >= 3;
+  return allStagesDocumented && allOutcomesObserved && enoughReflections;
+}
+
+function buildReportsList() {
+  const list = document.getElementById('reportsList');
+  list.innerHTML = '';
+  students.forEach(s => {
+    const ready = isReportReady(s);
+    const row = document.createElement('div');
+    row.className = 'report-row' + (ready ? ' ready' : '') + (activeReportId === s.id ? ' active' : '');
+    row.innerHTML = `
+      <div class="report-row-avatar">${s.id[0]}</div>
+      <div class="report-row-name">${s.id}</div>
+      <div class="report-row-status ${ready ? 'status-ready' : 'status-pending'}">${ready ? '✓ Pronto' : 'Pendente'}</div>`;
+    row.onclick = () => { activeReportId = s.id; renderReportsPage(); };
+    list.appendChild(row);
+  });
+}
+
+function renderReportsPage() {
+  buildReportsList();
+  const main = document.getElementById('reportsMain');
+  if (!activeReportId) {
+    main.innerHTML = `
+      <div class="report-placeholder">
+        <div class="ph-icon">📋</div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--ink);margin-bottom:6px">Selecione um aluno</div>
+        <div>Escolha um aluno à esquerda para visualizar o relatório.</div>
+      </div>`;
+    document.getElementById('reportsExportBtn').style.opacity = '0.4';
+    document.getElementById('reportsPrintBtn').style.opacity = '0.4';
+    return;
+  }
+  const student = students.find(s => s.id === activeReportId);
+  if (!student) return;
+  if (isReportReady(student)) {
+    main.innerHTML = renderCompleteReport(student);
+    document.getElementById('reportsExportBtn').style.opacity = '1';
+    document.getElementById('reportsPrintBtn').style.opacity = '1';
+  } else {
+    main.innerHTML = renderPendingReport(student);
+    document.getElementById('reportsExportBtn').style.opacity = '0.4';
+    document.getElementById('reportsPrintBtn').style.opacity = '0.4';
+  }
+}
+
+function levelRoman(score) {
+  if (!score) return '—';
+  if (score < 1.5) return 'I';
+  if (score < 2.5) return 'II';
+  if (score < 3.5) return 'III';
+  return 'IV';
+}
+function levelClass(score) {
+  if (!score) return '';
+  if (score < 1.5) return 'l1';
+  if (score < 2.5) return 'l2';
+  if (score < 3.5) return 'l3';
+  return 'l4';
+}
+
+function renderCompleteReport(s) {
+  const isEle = s.id === 'Ele';
+  const data = isEle ? ELE_DATA : null;
+  const overallLabel = data ? data.overallLevel : levelLabel(s.actScores.reduce((a,b)=>a+(b||0),0) / s.actScores.filter(x=>x).length);
+  const overallScore = data ? data.overallScore : (s.actScores.reduce((a,b)=>a+(b||0),0) / s.actScores.filter(x=>x).length).toFixed(1);
+  const yearsText = s.years<1 ? 'Menos de 1 ano' : (s.years===1 ? '1 ano' : s.years+' anos');
+
+  const stagesHTML = ACTIVITIES.map((act, i) => {
+    const score = s.actScores[i];
+    const count = s.actOutcomes[i] ? s.actOutcomes[i].length : 0;
+    return `
+      <div class="report-stage-box">
+        <div class="report-stage-name">${act}</div>
+        <div class="report-stage-level ${levelClass(score)}">${levelLabel(score)}</div>
+        <div class="report-stage-meta">Nível ${levelRoman(score)} · ${count} ${count === 1 ? 'objetivo' : 'objetivos'}</div>
+      </div>`;
+  }).join('');
+
+  const outcomesHTML = ALL_OUTCOMES.map(code => {
+    const meta = OUTCOME_META[code];
+    const count = isEle ? (ELE_TAG_COUNTS[code] || 0) : 0;
+    return `
+      <div class="report-outcome-row">
+        <div class="report-outcome-code">${code}</div>
+        <div>
+          <div class="report-outcome-title-sm">${meta.title}</div>
+          <div class="report-outcome-count">Observado ${count}× em evidências</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const highlights = s.reflections.slice(0, 3).map(r => `
+    <div class="report-highlight">
+      <div class="report-highlight-meta">
+        <span class="report-highlight-stage">${r.stage}</span>
+        <span class="report-highlight-date">${r.date}</span>
+      </div>
+      <div class="report-highlight-text">"${r.text}"</div>
+    </div>`).join('');
+
+  const today = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'});
+
+  return `
+    <div class="report-doc">
+      <div class="report-doc-header">
+        <div class="report-kicker">Relatório de Aprendizagem · Semestre 2 · 2025</div>
+        <div class="report-doc-title">${s.id}</div>
+        <div class="report-doc-meta">
+          <div><strong>Turma:</strong> Juniors G2</div>
+          <div><strong>Tempo no programa:</strong> ${yearsText}</div>
+          <div><strong>Coordenadora:</strong> Diana</div>
+          <div><strong>Emitido em:</strong> ${today}</div>
+        </div>
+      </div>
+
+      <div class="report-level-banner">
+        <div class="report-level-score">${String(overallScore).replace('.', ',')}</div>
+        <div class="report-level-info">
+          <div class="report-level-label">Nível Geral: ${overallLabel}</div>
+          <div class="report-level-sub">Desempenho consolidado em 7 etapas documentadas, com ${s.outcomes.length} objetivos de aprendizagem observados.</div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-label">Visão Geral do Progresso</div>
+        <div class="report-narrative">${data ? data.summary : 'Resumo do progresso baseado na documentação das etapas e objetivos observados.'}</div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-label">Desempenho por Etapa</div>
+        <div class="report-stages-grid">${stagesHTML}</div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-label">Objetivos de Aprendizagem Observados (${s.outcomes.length}/${ALL_OUTCOMES.length})</div>
+        <div class="report-outcomes-grid">${outcomesHTML}</div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-label">Evidências em Destaque</div>
+        ${highlights}
+      </div>
+
+      <div class="report-footer">
+        <div>
+          <div class="report-signature">Diana, Coordenadora Pedagógica</div>
+          <div style="margin-top:4px">Collective · Juniors G2</div>
+        </div>
+        <div style="text-align:right">
+          <div>Este relatório é baseado em ${s.reflections.length} reflexões documentadas</div>
+          <div>e ${s.outcomes.length} objetivos observados em 7 etapas de aula.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderPendingReport(s) {
+  const docs = s.actScores.filter(x => x !== null).length;
+  const refs = s.reflections.length;
+  const obs = s.outcomes.length;
+  const stagePct = Math.round((docs / ACTIVITIES.length) * 100);
+  const outcomePct = Math.round((obs / ALL_OUTCOMES.length) * 100);
+  const reflPct = Math.min(100, Math.round((refs / 3) * 100));
+
+  const missing = [];
+  if (docs < ACTIVITIES.length) missing.push(`documentar ${ACTIVITIES.length - docs} ${ACTIVITIES.length - docs === 1 ? 'etapa' : 'etapas'} restante${ACTIVITIES.length - docs === 1 ? '' : 's'}`);
+  if (obs < ALL_OUTCOMES.length) missing.push(`observar ${ALL_OUTCOMES.length - obs} ${ALL_OUTCOMES.length - obs === 1 ? 'objetivo' : 'objetivos'} adicional${ALL_OUTCOMES.length - obs === 1 ? '' : 'is'}`);
+  if (refs < 3) missing.push(`escrever ${3 - refs} reflex${3 - refs === 1 ? 'ão' : 'ões'} a mais`);
+
+  return `
+    <div class="pending-card">
+      <div class="pending-kicker">Relatório Pendente</div>
+      <div class="pending-title">O relatório da ${s.id} ainda está em construção</div>
+      <div class="pending-sub">Para desbloquear o relatório completo, complete a documentação das 7 etapas da aula, observe todos os 14 objetivos de aprendizagem e registre pelo menos 3 reflexões.</div>
+
+      <div class="pending-progress-grid">
+        <div class="pending-metric">
+          <div class="pending-metric-label">Etapas Documentadas</div>
+          <div class="pending-metric-value">${docs}<span style="font-size:13px;color:var(--ink-muted)"> / ${ACTIVITIES.length}</span></div>
+          <div class="pending-metric-sub">${stagePct}% concluído</div>
+          <div class="pending-bar"><div class="pending-bar-fill" style="width:${stagePct}%"></div></div>
+        </div>
+        <div class="pending-metric">
+          <div class="pending-metric-label">Objetivos Observados</div>
+          <div class="pending-metric-value">${obs}<span style="font-size:13px;color:var(--ink-muted)"> / ${ALL_OUTCOMES.length}</span></div>
+          <div class="pending-metric-sub">${outcomePct}% concluído</div>
+          <div class="pending-bar"><div class="pending-bar-fill" style="width:${outcomePct}%"></div></div>
+        </div>
+        <div class="pending-metric">
+          <div class="pending-metric-label">Reflexões Registradas</div>
+          <div class="pending-metric-value">${refs}<span style="font-size:13px;color:var(--ink-muted)"> / 3 mín.</span></div>
+          <div class="pending-metric-sub">${reflPct}% do mínimo</div>
+          <div class="pending-bar"><div class="pending-bar-fill" style="width:${reflPct}%"></div></div>
+        </div>
+        <div class="pending-metric">
+          <div class="pending-metric-label">Tempo no programa</div>
+          <div class="pending-metric-value">${s.years<1 ? '< 1' : s.years}<span style="font-size:13px;color:var(--ink-muted)"> ${s.years===1 ? 'ano' : 'anos'}</span></div>
+          <div class="pending-metric-sub">Turma Juniors G2</div>
+        </div>
+      </div>
+
+      ${missing.length ? `<div class="pending-needed"><strong>Para desbloquear:</strong> ${missing.join(', ')}.</div>` : ''}
+    </div>`;
+}
+
+function exportReport() {
+  if (!activeReportId) return;
+  const s = students.find(x => x.id === activeReportId);
+  if (s && isReportReady(s)) alert('Exportar PDF do relatório da ' + s.id + ' (demo — não implementado).');
+}
+function printReport() {
+  if (!activeReportId) return;
+  const s = students.find(x => x.id === activeReportId);
+  if (s && isReportReady(s)) window.print();
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+
+buildLearningGrid();
+buildFamilyGrid();
+activeReportId = 'Ele';
+renderReportsPage();
+</script>
+</body>
+</html>
